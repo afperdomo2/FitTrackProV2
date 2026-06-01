@@ -1,7 +1,9 @@
 import type { Database } from './database.types';
 import type { Role } from './types';
 
-type NarrowRole<T> = Omit<T, 'role'> & { role: Role };
+type NarrowRole<T> = {
+  [K in keyof T]: K extends 'role' ? Role : T[K];
+};
 
 export interface DatabaseOverrides extends Database {
   public: Omit<Database['public'], 'Tables'> & {

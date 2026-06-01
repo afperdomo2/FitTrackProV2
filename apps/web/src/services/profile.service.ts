@@ -15,20 +15,18 @@ export async function createProfile(
   userId: string,
   name: string,
   role: ProfileInsert['role'],
+  email: string,
 ): Promise<ProfileRow> {
   const { data, error } = await supabase
     .from('profiles')
-    .insert({ id: userId, name, role })
+    .insert({ id: userId, name, role, email })
     .select()
     .single();
   if (error) throw error;
   return data;
 }
 
-export async function updateProfile(
-  userId: string,
-  updates: ProfileUpdate,
-): Promise<ProfileRow> {
+export async function updateProfile(userId: string, updates: ProfileUpdate): Promise<ProfileRow> {
   const { data, error } = await supabase
     .from('profiles')
     .update(updates)

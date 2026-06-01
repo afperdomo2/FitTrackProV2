@@ -33,8 +33,8 @@ export function TrainersTable() {
   };
 
   const columns: Column<TrainerRow>[] = [
-    { key: 'name', label: 'Nombre', align: 'left' },
-    { key: 'email', label: 'Email', align: 'left' },
+    { key: 'name', label: 'Nombre', align: 'left', render: (t) => t.profiles?.name },
+    { key: 'email', label: 'Email', align: 'left', render: (t) => t.profiles?.email },
     { key: 'speciality', label: 'Especialidad', align: 'left' },
     {
       key: 'is_active',
@@ -108,8 +108,8 @@ export function TrainersTable() {
             </AlertDialog.Header>
             <AlertDialog.Body>
               <p>
-                Esto eliminará permanentemente a <strong>{deletingTrainer?.name}</strong> y todos
-                sus datos. Esta acción no se puede deshacer.
+                Esto eliminará permanentemente a <strong>{deletingTrainer?.profiles?.name}</strong>{' '}
+                y todos sus datos. Esta acción no se puede deshacer.
               </p>
             </AlertDialog.Body>
             <AlertDialog.Footer>

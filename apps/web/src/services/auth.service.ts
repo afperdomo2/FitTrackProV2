@@ -37,7 +37,7 @@ export async function signUp(
   if (!data.user) throw new Error('No se pudo crear la cuenta');
 
   const { createProfile } = await import('./profile.service');
-  const profile = await createProfile(data.user.id, name, 'client');
+  const profile = await createProfile(data.user.id, name, 'client', email);
 
   const user: User = {
     id: data.user.id,

@@ -36,7 +36,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
     resolver: zodResolver(updateTrainerSchema),
     mode: 'onChange',
     defaultValues: {
-      name: trainer?.name ?? '',
+      name: trainer?.profiles?.name ?? '',
       is_active: trainer?.is_active ?? true,
       speciality: trainer?.speciality ?? '',
     },
@@ -56,7 +56,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
   useEffect(() => {
     if (trainer) {
       updateForm.reset({
-        name: trainer.name,
+        name: trainer.profiles?.name ?? '',
         is_active: trainer.is_active,
         speciality: trainer.speciality ?? '',
       });
@@ -79,7 +79,11 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
   const handleUpdate = async (data: UpdateTrainerFormData) => {
     if (!trainer) return;
     try {
-      await updateTrainer.mutateAsync({ id: trainer.id, ...data });
+      await updateTrainer.mutateAsync({
+        id: trainer.id,
+        profile_id: trainer.profile_id,
+        ...data,
+      });
       toast.success('Entrenador actualizado correctamente');
       onClose();
     } catch (err) {
@@ -124,6 +128,13 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
                     <p className="text-xs text-danger -mt-3">
                       {updateForm.formState.errors.name.message}
                     </p>
+                  )}
+
+                  {trainer && (
+                    <TextField className="w-full" name="email" variant="secondary" isDisabled>
+                      <Label>Email</Label>
+                      <Input value={trainer.profiles?.email ?? ''} />
+                    </TextField>
                   )}
 
                   <TextField className="w-full" name="speciality" variant="secondary">

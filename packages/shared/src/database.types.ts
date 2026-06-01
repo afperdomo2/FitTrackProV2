@@ -9,6 +9,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
+          email: string;
           id: string;
           must_change_password: boolean;
           name: string;
@@ -17,6 +18,7 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
+          email: string;
           id: string;
           must_change_password?: boolean;
           name: string;
@@ -25,6 +27,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          email?: string;
           id?: string;
           must_change_password?: boolean;
           name?: string;
@@ -32,6 +35,41 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      trainers: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          profile_id: string;
+          speciality: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          profile_id: string;
+          speciality?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          profile_id?: string;
+          speciality?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trainers_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {

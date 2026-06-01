@@ -4,7 +4,7 @@ import { Card, Chip } from '@heroui/react';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 
 export default function DashboardPage() {
-  const { user, token, isAuthenticated } = useAuth();
+  const { user, token, isAuthenticated, isLoading, mustChangePassword } = useAuth();
 
   return (
     <div className="space-y-6 animate-fade-in-up">
@@ -53,6 +53,24 @@ export default function DashboardPage() {
               <Chip color={token ? 'success' : 'danger'} variant="soft" size="sm">
                 {token ? 'Presente' : 'Ausente'}
               </Chip>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm">Cargando</span>
+              <Chip color={isLoading ? 'warning' : 'success'} variant="soft" size="sm">
+                {isLoading ? 'Sí' : 'No'}
+              </Chip>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm">Debe cambiar contraseña</span>
+              <Chip color={mustChangePassword ? 'warning' : 'success'} variant="soft" size="sm">
+                {mustChangePassword ? 'Sí' : 'No'}
+              </Chip>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm">ID del usuario</span>
+              <p className="text-xs font-mono text-muted-foreground truncate max-w-[200px]">
+                {user?.id}
+              </p>
             </div>
           </Card.Content>
         </Card>
