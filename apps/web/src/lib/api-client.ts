@@ -1,5 +1,5 @@
 import { ApiError } from '@fittrackpro/shared';
-import { getToken } from './auth';
+import { supabase } from '@/lib/supabase/client';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -14,9 +14,9 @@ export async function apiClient<T>(
   };
 
   if (!skipAuth) {
-    const token = getToken();
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) {
+      headers['Authorization'] = `Bearer ${data.session.access_token}`;
     }
   }
 

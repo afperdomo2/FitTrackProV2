@@ -1,24 +1,19 @@
-import type { JwtClaims } from '@fittrackpro/shared';
+import { supabase } from '@/lib/supabase/client';
 
-const TOKEN_KEY = 'fittrackpro_token';
-
-export function getToken(): string | null {
+export async function getToken(): Promise<string | null> {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(TOKEN_KEY);
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
 }
 
-export function setToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
+export async function removeToken(): Promise<void> {
+  await supabase.auth.signOut();
 }
 
-export function removeToken(): void {
-  localStorage.removeItem(TOKEN_KEY);
-}
-
-export function decodeToken(token: string): JwtClaims | null {
+export function decodeToken(token: string): Record<string, unknown> | null {
   try {
     const payload = token.split('.')[1];
-    return JSON.parse(atob(payload)) as JwtClaims;
+    return JSON.parse(atob(payload));
   } catch {
     return null;
   }

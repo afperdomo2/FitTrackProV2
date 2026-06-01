@@ -12,7 +12,8 @@
     "build:web": "pnpm --filter web build",
     "build:mobile": "pnpm --filter mobile build",
     "deploy:web": "pnpm --filter web deploy",
-    "deploy:mobile": "pnpm --filter mobile deploy:web"
+    "deploy:mobile": "pnpm --filter mobile deploy:web",
+    "gen:types": "supabase gen types --project-id piuipsppnoeelembbtqc --lang=typescript --schema public > packages/shared/src/database.types.ts"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

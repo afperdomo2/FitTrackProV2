@@ -1,0 +1,21 @@
+import type { Database } from './database.types';
+import type { Role } from './types';
+
+type NarrowRole<T> = Omit<T, 'role'> & { role: Role };
+
+export interface DatabaseOverrides extends Database {
+  public: Omit<Database['public'], 'Tables'> & {
+    Tables: Omit<Database['public']['Tables'], 'profiles'> & {
+      profiles: {
+        Row: NarrowRole<Database['public']['Tables']['profiles']['Row']>;
+        Insert: NarrowRole<Database['public']['Tables']['profiles']['Insert']>;
+        Update: NarrowRole<Database['public']['Tables']['profiles']['Update']>;
+        Relationships: Database['public']['Tables']['profiles']['Relationships'];
+      };
+    };
+  };
+}
+
+export type ProfileRow = DatabaseOverrides['public']['Tables']['profiles']['Row'];
+export type ProfileInsert = DatabaseOverrides['public']['Tables']['profiles']['Insert'];
+export type ProfileUpdate = DatabaseOverrides['public']['Tables']['profiles']['Update'];

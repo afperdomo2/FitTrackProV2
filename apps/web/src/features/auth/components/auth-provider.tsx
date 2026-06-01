@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from '@fittrackpro/shared';
-import { getToken, setToken, removeToken, decodeToken } from '@/lib/auth';
+import { supabase } from '@/lib/supabase/client';
+import { getProfile } from '@/services/profile.service';
 import type { LoginRequest, RegisterRequest, LoginResponse } from '../types';
 import { useLogin, useRegister, useLogout } from '../api';
 
@@ -31,32 +32,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logoutMutation = useLogout();
 
   useEffect(() => {
-    const stored = getToken();
-    if (stored) {
-      const claims = decodeToken(stored);
-      if (claims && claims.exp * 1000 > Date.now()) {
-        setTokenState(stored);
-        setMustChangePassword(claims.must_change_password);
-        setUser({
-          id: claims.user_id,
-          email: claims.email,
-          name: claims.email,
-          role: claims.role,
-        });
-      } else {
-        removeToken();
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (session) {
+        setTokenState(session.access_token);
+        const profile = await getProfile(session.user.id);
+        if (profile) {
+          setUser({
+            id: session.user.id,
+            email: session.user.email!,
+            name: profile.name,
+            role: profile.role,
+          });
+          setMustChangePassword(profile.must_change_password);
+        }
       }
-    }
-    setIsLoading(false);
+      setIsLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session) {
+        setTokenState(session.access_token);
+        const profile = await getProfile(session.user.id);
+        if (profile) {
+          setUser({
+            id: session.user.id,
+            email: session.user.email!,
+            name: profile.name,
+            role: profile.role,
+          });
+          setMustChangePassword(profile.must_change_password);
+        }
+      } else {
+        setUser(null);
+        setTokenState(null);
+        setMustChangePassword(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const login = useCallback(
     async (data: LoginRequest) => {
       const result = await loginMutation.mutateAsync(data);
-      setToken(result.token);
-      setTokenState(result.token);
-      setMustChangePassword(result.must_change_password);
-      setUser(result.user);
       return result;
     },
     [loginMutation],
@@ -65,9 +85,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = useCallback(
     async (data: RegisterRequest) => {
       const result = await registerMutation.mutateAsync(data);
-      setToken(result.token);
-      setTokenState(result.token);
-      setUser(result.user);
       return result;
     },
     [registerMutation],
@@ -79,13 +96,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setTokenState(null);
   }, [logoutMutation]);
 
-  const updateToken = useCallback((newToken: string) => {
-    setToken(newToken);
-    setTokenState(newToken);
-    const claims = decodeToken(newToken);
-    if (claims) {
-      setMustChangePassword(claims.must_change_password);
-      setUser({ id: claims.user_id, email: claims.email, name: claims.email, role: claims.role });
+  const updateToken = useCallback(async (newToken: string) => {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: newToken,
+      refresh_token: '',
+    });
+    if (!error && data.session) {
+      setTokenState(data.session.access_token);
     }
   }, []);
 
