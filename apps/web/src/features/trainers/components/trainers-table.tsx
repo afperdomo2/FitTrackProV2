@@ -5,9 +5,9 @@ import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { DataTable, type Column } from '@/components/data-table/data-table';
 import { RefreshButton } from '@/components/data-table/refresh-button';
-import { useTrainers, useDeleteTrainer } from '../api';
+import { useTrainers, useDeleteTrainer } from '../hooks/use-trainer-queries';
 import { TrainerForm } from './trainer-form';
-import type { TrainerRow } from '../types';
+import type { TrainerRow } from '@/services/trainer.service';
 
 export function TrainersTable() {
   const [page, setPage] = useState(1);
@@ -75,7 +75,7 @@ export function TrainersTable() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-display font-bold tracking-tight">Entrenadores</h1>
         <div className="flex items-center gap-2">
-          <RefreshButton queryKey={['trainers', { page, perPage: 20 }]} />
+          <RefreshButton queryKey={['trainers', { page, perPage: 10 }]} />
           <Button variant="primary" onPress={openCreate}>
             <Icon icon="lucide:plus" className="size-4" />
             Agregar entrenador

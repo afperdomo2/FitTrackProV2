@@ -82,7 +82,7 @@ export function DataTable<T extends { id: string | number }>({
             </Table.ScrollContainer>
           </Table>
         )}
-        {totalPages > 1 && (
+        {!isLoading && (
           <div className="px-4 py-3 border-t border-border">
             <Pagination page={page} totalPages={totalPages} onChange={onPageChange} />
           </div>

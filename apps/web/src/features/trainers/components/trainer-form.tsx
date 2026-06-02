@@ -6,14 +6,14 @@ import { Icon } from '@iconify/react';
 import { useForm, useController } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { useCreateTrainer, useUpdateTrainer } from '../api';
+import { useCreateTrainer, useUpdateTrainer } from '../hooks/use-trainer-queries';
 import {
   createTrainerSchema,
   updateTrainerSchema,
   type CreateTrainerFormData,
   type UpdateTrainerFormData,
 } from '../validators';
-import type { TrainerRow } from '../types';
+import type { TrainerRow } from '@/services/trainer.service';
 
 interface TrainerFormProps {
   isOpen: boolean;
