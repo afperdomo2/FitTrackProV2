@@ -25,7 +25,7 @@ import {
   type UpdateExerciseFormData,
 } from '../validators';
 import { MUSCLE_GROUPS } from '../types';
-import { MuscleTagsInput } from './muscle-tags-input';
+import { SecondaryMusclesInput } from './muscle-tags-input';
 
 interface ExerciseFormProps {
   isOpen: boolean;
@@ -86,7 +86,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
       name: '',
       description: '',
       muscle_group: '',
-      secondary_muscles: '',
+      secondary_muscles: [],
       equipment: '',
       video_url: '',
       image_url: '',
@@ -101,7 +101,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
       is_active: true,
       description: '',
       muscle_group: '',
-      secondary_muscles: '',
+      secondary_muscles: [],
       equipment: '',
       video_url: '',
       image_url: '',
@@ -114,7 +114,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
         name: '',
         description: '',
         muscle_group: '',
-        secondary_muscles: '',
+        secondary_muscles: [],
         equipment: '',
         video_url: '',
         image_url: '',
@@ -129,7 +129,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
         is_active: exercise.is_active,
         description: exercise.description ?? '',
         muscle_group: exercise.muscle_group,
-        secondary_muscles: exercise.secondary_muscles?.join(', ') ?? '',
+        secondary_muscles: exercise.secondary_muscles ?? [],
         equipment: exercise.equipment ?? '',
         video_url: exercise.video_url ?? '',
         image_url: exercise.image_url ?? '',
@@ -137,20 +137,9 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
     }
   }, [exercise]);
 
-  const parseSecondaryMuscles = (value: string | undefined | null) => {
-    if (!value) return undefined;
-    return value
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  };
-
   const handleCreate = async (data: CreateExerciseFormData) => {
     try {
-      await createExercise.mutateAsync({
-        ...data,
-        secondary_muscles: parseSecondaryMuscles(data.secondary_muscles),
-      });
+      await createExercise.mutateAsync(data);
       toast.success('Ejercicio creado correctamente');
       onClose();
     } catch (err) {
@@ -165,7 +154,6 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
       await updateExercise.mutateAsync({
         id: exerciseId,
         ...data,
-        secondary_muscles: parseSecondaryMuscles(data.secondary_muscles),
       });
       toast.success('Ejercicio actualizado correctamente');
       onClose();
@@ -240,8 +228,8 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
                     />
                   </TextField>
 
-                  <MuscleTagsInput
-                    value={updateForm.watch('secondary_muscles') ?? ''}
+                  <SecondaryMusclesInput
+                    value={updateForm.watch('secondary_muscles') ?? []}
                     onChange={(val) =>
                       updateForm.setValue('secondary_muscles', val, { shouldValidate: true })
                     }
@@ -351,8 +339,8 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
                     />
                   </TextField>
 
-                  <MuscleTagsInput
-                    value={createForm.watch('secondary_muscles') ?? ''}
+                  <SecondaryMusclesInput
+                    value={createForm.watch('secondary_muscles') ?? []}
                     onChange={(val) =>
                       createForm.setValue('secondary_muscles', val, { shouldValidate: true })
                     }
