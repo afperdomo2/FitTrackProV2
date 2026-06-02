@@ -25,10 +25,7 @@ export interface TrainerListResponse {
   };
 }
 
-export async function fetchTrainers(
-  page: number,
-  perPage: number,
-): Promise<TrainerListResponse> {
+export async function fetchTrainers(page: number, perPage: number): Promise<TrainerListResponse> {
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;
 

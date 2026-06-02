@@ -25,8 +25,7 @@ export function useTrainers(params: UseTrainersParams = {}) {
 
 export function useCreateTrainer() {
   return useMutation({
-    mutationFn: (data: { email: string; name: string; speciality?: string }) =>
-      createTrainer(data),
+    mutationFn: (data: { email: string; name: string; speciality?: string }) => createTrainer(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TRAINERS_KEY });
     },

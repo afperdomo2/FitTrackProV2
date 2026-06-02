@@ -6,6 +6,59 @@ export type Database = {
   };
   public: {
     Tables: {
+      exercises: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          equipment: string | null;
+          id: string;
+          image_url: string | null;
+          is_active: boolean;
+          muscle_group: string;
+          name: string;
+          secondary_muscles: string[] | null;
+          trainer_id: string;
+          updated_at: string;
+          video_url: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          equipment?: string | null;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          muscle_group: string;
+          name: string;
+          secondary_muscles?: string[] | null;
+          trainer_id: string;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          equipment?: string | null;
+          id?: string;
+          image_url?: string | null;
+          is_active?: boolean;
+          muscle_group?: string;
+          name?: string;
+          secondary_muscles?: string[] | null;
+          trainer_id?: string;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'exercises_trainer_id_fkey';
+            columns: ['trainer_id'];
+            isOneToOne: false;
+            referencedRelation: 'trainers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;

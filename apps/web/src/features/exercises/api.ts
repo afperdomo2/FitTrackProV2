@@ -1,8 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api-client';
 import { queryClient } from '@/lib/query-client';
-import type { PaginatedData } from '@fittrackpro/shared';
-import type { ExerciseRow } from './types';
+import {
+  fetchExercises,
+  fetchExercise,
+  createExercise as serviceCreateExercise,
+  updateExercise as serviceUpdateExercise,
+  deleteExercise as serviceDeleteExercise,
+} from '@/services/exercise.service';
 
 const EXERCISES_KEY = ['exercises'] as const;
 
@@ -16,14 +20,9 @@ interface UseExercisesParams {
 
 export function useExercises(params: UseExercisesParams = {}) {
   const { page = 1, perPage = 20, search = '', muscleGroup = '', isActive } = params;
-  const query = new URLSearchParams({ page: String(page), per_page: String(perPage) });
-  if (search) query.set('search', search);
-  if (muscleGroup) query.set('muscle_group', muscleGroup);
-  if (isActive) query.set('is_active', isActive);
-
   return useQuery({
     queryKey: [...EXERCISES_KEY, { page, perPage, search, muscleGroup, isActive }],
-    queryFn: () => apiClient<PaginatedData<ExerciseRow>>(`/exercises?${query}`),
+    queryFn: () => fetchExercises({ page, perPage, search, muscleGroup, isActive }),
     placeholderData: (prev) => prev,
   });
 }
@@ -31,7 +30,7 @@ export function useExercises(params: UseExercisesParams = {}) {
 export function useExercise(id: string | null) {
   return useQuery({
     queryKey: [...EXERCISES_KEY, id],
-    queryFn: () => apiClient<ExerciseRow>(`/exercises/${id}`),
+    queryFn: () => fetchExercise(id!),
     enabled: !!id,
     staleTime: 0,
   });
@@ -47,11 +46,7 @@ export function useCreateExercise() {
       equipment?: string | null;
       video_url?: string | null;
       image_url?: string | null;
-    }) =>
-      apiClient<ExerciseRow>('/exercises', {
-        method: 'POST',
-        body: JSON.stringify(sanitizeExerciseData(data)),
-      }),
+    }) => serviceCreateExercise(sanitizeExerciseData(data)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
     },
@@ -70,11 +65,10 @@ export function useUpdateExercise() {
       equipment?: string | null;
       video_url?: string | null;
       image_url?: string | null;
-    }) =>
-      apiClient<ExerciseRow>(`/exercises/${data.id}`, {
-        method: 'PUT',
-        body: JSON.stringify(sanitizeExerciseData(data)),
-      }),
+    }) => {
+      const { id, ...rest } = data;
+      return serviceUpdateExercise(id, sanitizeExerciseData(rest));
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
     },
@@ -83,22 +77,19 @@ export function useUpdateExercise() {
 
 export function useDeleteExercise() {
   return useMutation({
-    mutationFn: (id: string) => apiClient<void>(`/exercises/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => serviceDeleteExercise(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
     },
   });
 }
 
-function sanitizeExerciseData(data: Record<string, unknown>) {
+function sanitizeExerciseData<T extends Record<string, unknown>>(data: T): T {
   const result: Record<string, unknown> = { ...data };
   for (const key of ['description', 'equipment', 'video_url', 'image_url']) {
     if (!result[key] || result[key] === '') {
       result[key] = null;
     }
   }
-  if (result.is_active === undefined) {
-    delete result.is_active;
-  }
-  return result;
+  return result as T;
 }

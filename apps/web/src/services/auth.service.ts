@@ -59,9 +59,7 @@ export async function changePassword(newPassword: string): Promise<{ token: stri
   try {
     const { data: sessionData } = await Promise.race([
       supabase.auth.getSession(),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('timeout')), 5000),
-      ),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000)),
     ]);
     token = sessionData?.session?.access_token;
   } catch {
@@ -70,8 +68,8 @@ export async function changePassword(newPassword: string): Promise<{ token: stri
 
   if (!token && typeof window !== 'undefined') {
     try {
-      const storageKey = Object.keys(localStorage).find((k) =>
-        k.startsWith('sb-') && k.endsWith('-auth-token'),
+      const storageKey = Object.keys(localStorage).find(
+        (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
       );
       if (storageKey) {
         const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '{}');

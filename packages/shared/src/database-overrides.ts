@@ -21,3 +21,7 @@ export interface DatabaseOverrides extends Database {
 export type ProfileRow = DatabaseOverrides['public']['Tables']['profiles']['Row'];
 export type ProfileInsert = DatabaseOverrides['public']['Tables']['profiles']['Insert'];
 export type ProfileUpdate = DatabaseOverrides['public']['Tables']['profiles']['Update'];
+
+export type ExerciseRow = DatabaseOverrides['public']['Tables']['exercises']['Row'];
+export type ExerciseInsert = DatabaseOverrides['public']['Tables']['exercises']['Insert'];
+export type ExerciseUpdate = DatabaseOverrides['public']['Tables']['exercises']['Update'];
