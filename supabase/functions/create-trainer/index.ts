@@ -6,6 +6,12 @@ const supabaseAdmin = createClient(
   { auth: { persistSession: false } },
 );
 
+const supabaseAnon = createClient(
+  Deno.env.get('SUPABASE_URL')!,
+  Deno.env.get('SUPABASE_ANON_KEY')!,
+  { auth: { persistSession: false } },
+);
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -53,7 +59,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email, name, speciality, redirectTo } = await req.json();
+    const { email, name, speciality } = await req.json();
 
     if (!email || !name) {
       return new Response(JSON.stringify({ error: 'email y name son requeridos' }), {
@@ -62,10 +68,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    const authRes = await supabaseAdmin.auth.admin.createUser({
+    const defaultPassword = Deno.env.get('TRAINER_DEFAULT_PASSWORD');
+
+    if (!defaultPassword) {
+      return new Response(JSON.stringify({ error: 'TRAINER_DEFAULT_PASSWORD no configurado' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const authRes = await supabaseAnon.auth.signUp({
       email,
-      email_confirm: true,
-      user_metadata: { name },
+      password: defaultPassword,
+      options: { data: { name } },
     });
 
     if (authRes.error) {
@@ -75,11 +90,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (!authRes.data.user) {
+      return new Response(JSON.stringify({ error: 'No se pudo crear el usuario' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const userId = authRes.data.user.id;
 
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
-      .insert({ id: userId, name, role: 'trainer', email });
+      .insert({ id: userId, name, role: 'trainer', email, must_change_password: true });
 
     if (profileError) {
       await supabaseAdmin.auth.admin.deleteUser(userId);
@@ -104,15 +126,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { error: inviteError } = await supabaseAdmin.auth.resetPasswordForEmail(email, {
-      redirectTo: redirectTo ?? undefined,
-    });
-
-    if (inviteError) {
-      console.error('Error al enviar email de invitación:', inviteError.message);
-    }
-
-    return new Response(JSON.stringify(trainer), {
+    return new Response(JSON.stringify({ ...trainer, defaultPassword }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

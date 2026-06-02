@@ -297,7 +297,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => updateForm.handleSubmit(handleUpdate)()}
                     variant="primary"
                     isDisabled={updateForm.formState.isSubmitting}
                   >
@@ -396,7 +396,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => createForm.handleSubmit(handleCreate)()}
                     variant="primary"
                     isDisabled={createForm.formState.isSubmitting}
                   >

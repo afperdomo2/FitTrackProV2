@@ -2,10 +2,10 @@
 
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from '@fittrackpro/shared';
+import type { LoginRequest, RegisterRequest, LoginResponse } from '@fittrackpro/shared';
 import { supabase } from '@/lib/supabase/client';
 import { getProfile } from '@/services/profile.service';
-import type { LoginRequest, RegisterRequest, LoginResponse } from '../types';
-import { useLogin, useRegister, useLogout } from '../api';
+import { useLogin, useRegister, useLogout } from '../hooks/use-auth-mutations';
 
 interface AuthContextValue {
   user: User | null;
@@ -15,7 +15,7 @@ interface AuthContextValue {
   mustChangePassword: boolean;
   login: (data: LoginRequest) => Promise<LoginResponse>;
   register: (data: RegisterRequest) => Promise<LoginResponse>;
-  logout: () => Promise<void>;
+  logout: () => void;
   updateToken: (token: string) => void;
 }
 
@@ -90,10 +90,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [registerMutation],
   );
 
-  const logout = useCallback(async () => {
-    await logoutMutation.mutateAsync();
+  const logout = useCallback(() => {
     setUser(null);
     setTokenState(null);
+    logoutMutation.mutate(undefined, { onError: () => {} });
   }, [logoutMutation]);
 
   const updateToken = useCallback(async (newToken: string) => {

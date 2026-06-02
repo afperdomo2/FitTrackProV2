@@ -233,7 +233,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => updateForm.handleSubmit(handleUpdate)()}
                     variant="primary"
                     isDisabled={updateForm.formState.isSubmitting}
                   >
@@ -355,7 +355,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => createForm.handleSubmit(handleCreate)()}
                     variant="primary"
                     isDisabled={createForm.formState.isSubmitting}
                   >

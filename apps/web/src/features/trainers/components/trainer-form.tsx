@@ -67,8 +67,10 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
 
   const handleCreate = async (data: CreateTrainerFormData) => {
     try {
-      await createTrainer.mutateAsync(data);
-      toast.success('Entrenador creado correctamente');
+      const result = await createTrainer.mutateAsync(data);
+      toast.success(
+        `Entrenador creado. Contraseña temporal: ${(result as { defaultPassword?: string }).defaultPassword ?? 'contacta al administrador'}`,
+      );
       onClose();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Error al crear entrenador';
@@ -165,7 +167,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => updateForm.handleSubmit(handleUpdate)()}
                     variant="primary"
                     isDisabled={updateForm.formState.isSubmitting}
                   >
@@ -240,7 +242,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
                     Cancelar
                   </Button>
                   <Button
-                    type="submit"
+                    onPress={() => createForm.handleSubmit(handleCreate)()}
                     variant="primary"
                     isDisabled={createForm.formState.isSubmitting}
                   >

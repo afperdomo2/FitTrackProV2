@@ -50,11 +50,10 @@ export function useCreateTrainer() {
           email: data.email,
           name: data.name,
           speciality: data.speciality || null,
-          redirectTo: `${window.location.origin}/login`,
         },
       });
       if (error) throw error;
-      return result as unknown as TrainerRow;
+      return result as unknown as TrainerRow & { defaultPassword?: string };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TRAINERS_KEY });

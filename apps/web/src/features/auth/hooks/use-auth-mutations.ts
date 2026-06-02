@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
-import { supabase } from '@/lib/supabase/client';
-import { signIn, signUp, signOut } from '@/services/auth.service';
-import type { LoginRequest, RegisterRequest } from './types';
+import { signIn, signUp, signOut, changePassword } from '@/services/auth.service';
+import type { LoginRequest, RegisterRequest } from '@fittrackpro/shared';
 
 export function useLogin() {
   return useMutation({
@@ -18,14 +17,8 @@ export function useRegister() {
 
 export function useChangePassword() {
   return useMutation({
-    mutationFn: async (data: { old_password: string; new_password: string }) => {
-      const { error } = await supabase.auth.updateUser({
-        password: data.new_password,
-      });
-      if (error) throw error;
-      const { data: sessionData } = await supabase.auth.getSession();
-      return { token: sessionData.session?.access_token ?? '' };
-    },
+    mutationFn: (data: { old_password: string; new_password: string }) =>
+      changePassword(data.new_password),
   });
 }
 

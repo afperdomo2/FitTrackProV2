@@ -38,7 +38,15 @@ export function RegisterForm() {
         <Card.Title className="text-xl font-display">Crear cuenta</Card.Title>
         <Card.Description className="text-sm">Comienza con FitTrackPro</Card.Description>
       </Card.Header>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit(onSubmit)();
+          }
+        }}
+      >
         <Card.Content className="flex flex-col gap-4">
           <div className="animate-fade-in-up delay-100">
             <FormField
@@ -78,7 +86,7 @@ export function RegisterForm() {
         </Card.Content>
         <Card.Footer className="flex flex-col gap-3 pt-2">
           <Button
-            type="submit"
+            onPress={() => handleSubmit(onSubmit)()}
             variant="primary"
             className="w-full font-medium"
             isDisabled={formState.isSubmitting}

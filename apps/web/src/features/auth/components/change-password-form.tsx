@@ -5,12 +5,13 @@ import { Icon } from '@iconify/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { useChangePassword } from '../api';
+import { useChangePassword } from '../hooks/use-auth-mutations';
 import { changePasswordSchema, type ChangePasswordFormData } from '../validators';
 import { useAuth } from '../hooks/use-auth';
+import { updateProfile } from '@/services/profile.service';
 
 export function ChangePasswordForm() {
-  const { updateToken } = useAuth();
+  const { user, updateToken } = useAuth();
   const changePassword = useChangePassword();
 
   const { handleSubmit, watch, setValue, setError, reset, formState } =
@@ -27,6 +28,9 @@ export function ChangePasswordForm() {
         new_password: data.new_password,
       });
       updateToken(result.token);
+      if (user) {
+        await updateProfile(user.id, { must_change_password: false });
+      }
       reset({ old_password: '', new_password: '', confirm_password: '' });
       toast.success('Contraseña actualizada correctamente');
     } catch (err) {
@@ -41,7 +45,15 @@ export function ChangePasswordForm() {
       <Card.Header>
         <Card.Title className="font-display">Cambiar contraseña</Card.Title>
       </Card.Header>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit(onSubmit)();
+          }
+        }}
+      >
         <Card.Content className="flex flex-col gap-4">
           <div className="animate-fade-in-up delay-100">
             <TextField
@@ -59,7 +71,7 @@ export function ChangePasswordForm() {
               />
             </TextField>
             {formState.errors.old_password && (
-              <p className="text-xs text-danger -mt-3 animate-fade-in">
+              <p className="text-xs text-danger animate-fade-in">
                 {formState.errors.old_password.message}
               </p>
             )}
@@ -81,7 +93,7 @@ export function ChangePasswordForm() {
               />
             </TextField>
             {formState.errors.new_password && (
-              <p className="text-xs text-danger -mt-3 animate-fade-in">
+              <p className="text-xs text-danger animate-fade-in">
                 {formState.errors.new_password.message}
               </p>
             )}
@@ -105,7 +117,7 @@ export function ChangePasswordForm() {
               />
             </TextField>
             {formState.errors.confirm_password && (
-              <p className="text-xs text-danger -mt-3 animate-fade-in">
+              <p className="text-xs text-danger animate-fade-in">
                 {formState.errors.confirm_password.message}
               </p>
             )}
@@ -120,7 +132,7 @@ export function ChangePasswordForm() {
         </Card.Content>
         <Card.Footer className="flex justify-end pt-4">
           <Button
-            type="submit"
+            onPress={() => handleSubmit(onSubmit)()}
             variant="primary"
             isDisabled={formState.isSubmitting}
             className="font-medium"

@@ -53,6 +53,63 @@ export async function signUp(
   };
 }
 
+export async function changePassword(newPassword: string): Promise<{ token: string }> {
+  let token: string | undefined;
+
+  try {
+    const { data: sessionData } = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('timeout')), 5000),
+      ),
+    ]);
+    token = sessionData?.session?.access_token;
+  } catch {
+    // fallback to localStorage
+  }
+
+  if (!token && typeof window !== 'undefined') {
+    try {
+      const storageKey = Object.keys(localStorage).find((k) =>
+        k.startsWith('sb-') && k.endsWith('-auth-token'),
+      );
+      if (storageKey) {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+        token = parsed?.access_token;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!token) throw new Error('No hay sesión activa');
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      },
+      body: JSON.stringify({ password: newPassword }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.msg || err.error || 'Error al cambiar contraseña');
+    }
+
+    return { token };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

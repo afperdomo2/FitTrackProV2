@@ -1,22 +1,12 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import { Card } from '@heroui/react';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
-import { toast } from 'sonner';
 
 export default function ProfilePage() {
   const { user } = useAuth();
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    if (searchParams.get('change_password') === 'required') {
-      toast.info('Debes cambiar tu contraseña antes de continuar');
-    }
-  }, [searchParams]);
 
   return (
     <div className="space-y-6 animate-fade-in-up">
