@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Chip, Dropdown, Label } from '@heroui/react';
+import { Card, Chip } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS, type ExerciseRow } from '../types';
 
@@ -38,37 +38,6 @@ export function ExerciseCard({ exercise, onEdit, onDelete, onViewDetails }: Exer
             Inactivo
           </div>
         )}
-
-        {/* 3-dot menu (top-right) */}
-        <div className="absolute top-2 right-2" onClick={(e) => e.stopPropagation()}>
-          <Dropdown>
-            <Button
-              isIconOnly
-              variant="ghost"
-              size="sm"
-              className="size-7 min-w-0 bg-background/60 backdrop-blur-sm hover:bg-background/80"
-            >
-              <Icon icon="lucide:ellipsis-vertical" className="size-4" />
-            </Button>
-            <Dropdown.Popover placement="bottom right">
-              <Dropdown.Menu
-                onAction={(key) => {
-                  if (key === 'edit') onEdit(exercise);
-                  if (key === 'delete') onDelete(exercise);
-                }}
-              >
-                <Dropdown.Item id="edit" textValue="Editar">
-                  <Icon icon="lucide:pencil" className="size-4 text-muted" />
-                  <Label>Editar</Label>
-                </Dropdown.Item>
-                <Dropdown.Item id="delete" textValue="Eliminar" variant="danger">
-                  <Icon icon="lucide:trash-2" className="size-4 text-danger" />
-                  <Label>Eliminar</Label>
-                </Dropdown.Item>
-              </Dropdown.Menu>
-            </Dropdown.Popover>
-          </Dropdown>
-        </div>
       </div>
 
       {/* Header: title */}
@@ -123,8 +92,8 @@ export function ExerciseCard({ exercise, onEdit, onDelete, onViewDetails }: Exer
         )}
       </Card.Content>
 
-      {/* Footer: view details */}
-      <Card.Footer className="justify-end pt-0 pb-2 px-3">
+      {/* Footer */}
+      <Card.Footer className="flex items-center justify-between pt-0 pb-1 px-0">
         <button
           onClick={() => onViewDetails(exercise)}
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors font-medium cursor-pointer"
@@ -135,6 +104,23 @@ export function ExerciseCard({ exercise, onEdit, onDelete, onViewDetails }: Exer
             className="size-3.5 group-hover:translate-x-0.5 transition-transform"
           />
         </button>
+
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onEdit(exercise)}
+            className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-accent hover:bg-accent/5 transition-colors cursor-pointer"
+            title="Editar"
+          >
+            <Icon icon="lucide:pencil" className="size-4" />
+          </button>
+          <button
+            onClick={() => onDelete(exercise)}
+            className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-danger hover:bg-danger/5 transition-colors cursor-pointer"
+            title="Eliminar"
+          >
+            <Icon icon="lucide:trash-2" className="size-4" />
+          </button>
+        </div>
       </Card.Footer>
     </Card>
   );
