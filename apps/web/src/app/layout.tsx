@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 
-const display = Plus_Jakarta_Sans({
-  variable: '--font-display',
-  subsets: ['latin'],
-});
+export const dynamic = 'force-static';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -27,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="es"
-      className={`${display.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
