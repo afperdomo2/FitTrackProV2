@@ -2,7 +2,7 @@
 
 import { Button, Chip, Modal, Spinner } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS } from '../constants';
+import { MUSCLE_GROUPS } from '../constants';
 import type { ExerciseRow } from '@fittrackpro/shared';
 import { useExercise } from '../hooks/use-exercise-queries';
 
@@ -36,10 +36,6 @@ export function ExerciseDetailModal({
   const muscleLabel = exercise
     ? (MUSCLE_GROUPS.find((g) => g.value === exercise.muscle_group)?.label ?? exercise.muscle_group)
     : '';
-  const chipColor = exercise
-    ? (MUSCLE_GROUP_COLORS[exercise.muscle_group] ?? 'default')
-    : 'default';
-
   const videoEmbedUrl = exercise?.video_url
     ? (getYouTubeEmbedUrl(exercise.video_url) ?? getVimeoEmbedUrl(exercise.video_url))
     : null;
@@ -74,6 +70,7 @@ export function ExerciseDetailModal({
                 <Modal.Body className="flex flex-col gap-5 pt-4">
                   {/* Image */}
                   {exercise.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={exercise.image_url}
                       alt={exercise.name}

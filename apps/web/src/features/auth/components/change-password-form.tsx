@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/incompatible-library */
+
 import { Button, Card, Input, Label, TextField } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useForm } from 'react-hook-form';

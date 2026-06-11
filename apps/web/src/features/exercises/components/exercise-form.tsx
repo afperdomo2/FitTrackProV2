@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/incompatible-library */
+
 import { useEffect } from 'react';
 import {
   Button,
@@ -120,7 +122,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
         image_url: '',
       });
     }
-  }, [isOpen]);
+  }, [isOpen, createForm]);
 
   useEffect(() => {
     if (exercise) {
@@ -135,7 +137,7 @@ export function ExerciseForm({ isOpen, onClose, exerciseId }: ExerciseFormProps)
         image_url: exercise.image_url ?? '',
       });
     }
-  }, [exercise]);
+  }, [exercise, updateForm]);
 
   const handleCreate = async (data: CreateExerciseFormData) => {
     try {

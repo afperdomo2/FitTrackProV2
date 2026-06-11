@@ -22,6 +22,7 @@ export function ExerciseCard({ exercise, onEdit, onDelete, onViewDetails }: Exer
       {/* Image area */}
       <div className="relative">
         {exercise.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={exercise.image_url}
             alt={exercise.name}

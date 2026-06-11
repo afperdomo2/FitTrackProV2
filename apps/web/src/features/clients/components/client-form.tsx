@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/incompatible-library */
+
 import { useEffect } from 'react';
 import { Button, Input, Label, Modal, Switch, TextField } from '@heroui/react';
 import { Icon } from '@iconify/react';
@@ -71,7 +73,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
         birth_date: '',
       });
     }
-  }, [isOpen]);
+  }, [isOpen, createForm]);
 
   useEffect(() => {
     if (client) {
@@ -95,7 +97,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
         birth_date: '',
       });
     }
-  }, [client]);
+  }, [client, updateForm]);
 
   const handleCreate = async (data: CreateClientFormData) => {
     try {

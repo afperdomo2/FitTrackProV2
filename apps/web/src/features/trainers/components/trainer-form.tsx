@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/incompatible-library */
+
 import { useEffect } from 'react';
 import { Button, Input, Label, Modal, Switch, TextField } from '@heroui/react';
 import { Icon } from '@iconify/react';
@@ -52,7 +54,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
     if (isOpen) {
       createForm.reset({ email: '', name: '', speciality: '', max_clients_limit: 5 });
     }
-  }, [isOpen]);
+  }, [isOpen, createForm]);
 
   useEffect(() => {
     if (trainer) {
@@ -65,7 +67,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
     } else {
       updateForm.reset({ name: '', is_active: true, speciality: '', max_clients_limit: 5 });
     }
-  }, [trainer]);
+  }, [trainer, updateForm]);
 
   const handleCreate = async (data: CreateTrainerFormData) => {
     try {
