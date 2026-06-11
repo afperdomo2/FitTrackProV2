@@ -1,5 +1,5 @@
+import type { ExerciseRow, PaginatedData } from '@fittrackpro/shared';
 import { supabase } from '@/lib/supabase/client';
-import type { ExerciseRow } from '@/features/exercises/types';
 
 export interface ExerciseListParams {
   page: number;
@@ -9,17 +9,9 @@ export interface ExerciseListParams {
   isActive?: string;
 }
 
-export interface ExerciseListResponse {
-  data: ExerciseRow[];
-  meta: {
-    page: number;
-    per_page: number;
-    total: number;
-    total_pages: number;
-  };
-}
-
-export async function fetchExercises(params: ExerciseListParams): Promise<ExerciseListResponse> {
+export async function fetchExercises(
+  params: ExerciseListParams,
+): Promise<PaginatedData<ExerciseRow>> {
   const { page, perPage, search, muscleGroup, isActive } = params;
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;

@@ -2,7 +2,8 @@
 
 import { Card, Chip } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS, type ExerciseRow } from '../types';
+import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS } from '../constants';
+import type { ExerciseRow } from '@fittrackpro/shared';
 
 interface ExerciseCardProps {
   exercise: ExerciseRow;

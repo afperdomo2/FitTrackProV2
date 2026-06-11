@@ -2,8 +2,9 @@
 
 import { Button, Chip, Modal, Spinner } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS, type ExerciseRow } from '../types';
-import { useExercise } from '../api';
+import { MUSCLE_GROUPS, MUSCLE_GROUP_COLORS } from '../constants';
+import type { ExerciseRow } from '@fittrackpro/shared';
+import { useExercise } from '../hooks/use-exercise-queries';
 
 interface ExerciseDetailModalProps {
   isOpen: boolean;

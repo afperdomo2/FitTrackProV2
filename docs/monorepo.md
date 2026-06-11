@@ -15,7 +15,7 @@
 ```
 apps/web/     → Next.js App Router (src/app/), Tailwind v4, Turbopack dev
 apps/mobile/  → Expo SDK 56, RN 0.85, blank-typescript
-packages/     → reserved for shared TS code (empty)
+packages/     → @fittrackpro/shared: domain types, API types, DB types, roles, utilities
 ```
 
 ## Global scripts

@@ -26,5 +26,5 @@
 
 ## Framework version warnings
 
-- **Next.js 16.2.6** — breaking changes. See `apps/web/AGENTS.md` and `docs/web/rules.md`.
-- **Expo SDK 56** — breaking changes. See `apps/mobile/AGENTS.md` and `docs/mobile/rules.md`.
+- **Next.js 16.2.6** — breaking changes. See `docs/web/rules.md`.
+- **Expo SDK 56** — breaking changes. See `docs/mobile/rules.md`.

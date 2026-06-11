@@ -4,8 +4,8 @@ import { Button, Chip } from '@heroui/react';
 import { useState } from 'react';
 import { DataTable, type Column } from '@/components/data-table/data-table';
 import { RefreshButton } from '@/components/data-table/refresh-button';
-import { useUsers, useDeleteUser } from '../api';
-import type { UserRow } from '../types';
+import { useUsers, useDeleteUser } from '../hooks/use-user-queries';
+import type { UserRow } from '@fittrackpro/shared';
 
 export function UsersTable() {
   const [page, setPage] = useState(1);

@@ -6,14 +6,14 @@ import { Icon } from '@iconify/react';
 import { useForm, useController } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { useCreateClient, useUpdateClient } from '../api';
+import { useCreateClient, useUpdateClient } from '../hooks/use-client-queries';
 import {
   createClientSchema,
   updateClientSchema,
   type CreateClientFormData,
   type UpdateClientFormData,
 } from '../validators';
-import type { ClientRow } from '../types';
+import type { ClientRow } from '@fittrackpro/shared';
 
 interface ClientFormProps {
   isOpen: boolean;

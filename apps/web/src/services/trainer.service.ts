@@ -1,31 +1,10 @@
-import type { Role } from '@fittrackpro/shared';
+import type { PaginatedData, TrainerWithProfile } from '@fittrackpro/shared';
 import { supabase } from '@/lib/supabase/client';
 
-export interface TrainerRow {
-  id: string;
-  profile_id: string;
-  is_active: boolean;
-  speciality: string | null;
-  created_at: string;
-  updated_at: string;
-  profiles: {
-    name: string;
-    email: string;
-    role: Role;
-  };
-}
-
-export interface TrainerListResponse {
-  data: TrainerRow[];
-  meta: {
-    page: number;
-    per_page: number;
-    total: number;
-    total_pages: number;
-  };
-}
-
-export async function fetchTrainers(page: number, perPage: number): Promise<TrainerListResponse> {
+export async function fetchTrainers(
+  page: number,
+  perPage: number,
+): Promise<PaginatedData<TrainerWithProfile>> {
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;
 
@@ -40,7 +19,7 @@ export async function fetchTrainers(page: number, perPage: number): Promise<Trai
   const total = count ?? 0;
 
   return {
-    data: data as unknown as TrainerRow[],
+    data: data as unknown as TrainerWithProfile[],
     meta: {
       page,
       per_page: perPage,
@@ -54,7 +33,7 @@ export async function createTrainer(data: {
   email: string;
   name: string;
   speciality?: string;
-}): Promise<TrainerRow & { defaultPassword?: string }> {
+}): Promise<TrainerWithProfile & { defaultPassword?: string }> {
   const { data: result, error } = await supabase.functions.invoke('create-trainer', {
     body: {
       email: data.email,
@@ -63,7 +42,7 @@ export async function createTrainer(data: {
     },
   });
   if (error) throw error;
-  return result as unknown as TrainerRow & { defaultPassword?: string };
+  return result as unknown as TrainerWithProfile & { defaultPassword?: string };
 }
 
 export async function updateTrainer(data: {
@@ -72,7 +51,7 @@ export async function updateTrainer(data: {
   name: string;
   is_active: boolean;
   speciality?: string;
-}): Promise<TrainerRow> {
+}): Promise<TrainerWithProfile> {
   const { error: profileError } = await supabase
     .from('profiles')
     .update({ name: data.name })
@@ -89,7 +68,7 @@ export async function updateTrainer(data: {
     .select('*, profiles(name, email, role)')
     .single();
   if (error) throw error;
-  return trainer as unknown as TrainerRow;
+  return trainer as unknown as TrainerWithProfile;
 }
 
 export async function deleteTrainer(id: string): Promise<void> {

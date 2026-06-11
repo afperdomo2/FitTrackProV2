@@ -25,3 +25,7 @@ export type ProfileUpdate = DatabaseOverrides['public']['Tables']['profiles']['U
 export type ExerciseRow = DatabaseOverrides['public']['Tables']['exercises']['Row'];
 export type ExerciseInsert = DatabaseOverrides['public']['Tables']['exercises']['Insert'];
 export type ExerciseUpdate = DatabaseOverrides['public']['Tables']['exercises']['Update'];
+
+export type TrainerRow = DatabaseOverrides['public']['Tables']['trainers']['Row'];
+export type TrainerInsert = DatabaseOverrides['public']['Tables']['trainers']['Insert'];
+export type TrainerUpdate = DatabaseOverrides['public']['Tables']['trainers']['Update'];

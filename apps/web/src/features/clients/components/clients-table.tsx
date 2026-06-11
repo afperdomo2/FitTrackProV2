@@ -5,9 +5,9 @@ import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { DataTable, type Column } from '@/components/data-table/data-table';
 import { RefreshButton } from '@/components/data-table/refresh-button';
-import { useClients, useDeleteClient } from '../api';
+import { useClients, useDeleteClient } from '../hooks/use-client-queries';
 import { ClientForm } from './client-form';
-import type { ClientRow } from '../types';
+import type { ClientRow } from '@fittrackpro/shared';
 
 export function ClientsTable() {
   const [page, setPage] = useState(1);

@@ -1,39 +1,3 @@
-export interface ExerciseRow {
-  id: string;
-  trainer_id: string;
-  name: string;
-  description: string | null;
-  muscle_group: string;
-  secondary_muscles: string[];
-  equipment: string | null;
-  video_url: string | null;
-  image_url: string | null;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateExerciseInput {
-  name: string;
-  muscle_group: string;
-  description?: string | null;
-  secondary_muscles?: string[];
-  equipment?: string | null;
-  video_url?: string | null;
-  image_url?: string | null;
-}
-
-export interface UpdateExerciseInput {
-  name?: string;
-  description?: string | null;
-  muscle_group?: string;
-  secondary_muscles?: string[];
-  equipment?: string | null;
-  video_url?: string | null;
-  image_url?: string | null;
-  is_active?: boolean;
-}
-
 export const MUSCLE_GROUPS = [
   { value: 'chest', label: 'Pecho' },
   { value: 'back', label: 'Espalda' },

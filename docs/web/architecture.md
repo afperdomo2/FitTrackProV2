@@ -60,36 +60,44 @@ apps/web/
 │   │   │   │   └── change-password-form.tsx
 │   │   │   ├── hooks/
 │   │   │   │   └── use-auth.ts           # AuthContext consumer
-│   │   │   ├── api.ts                    # Auth API mutations
-│   │   │   ├── types.ts                  # Auth DTOs
 │   │   │   └── validators.ts             # Zod schemas (login, register, changePassword)
 │   │   ├── users/
 │   │   │   ├── components/
 │   │   │   │   └── users-table.tsx
-│   │   │   ├── api.ts
-│   │   │   └── types.ts
+│   │   │   └── hooks/
+│   │   │       └── use-user-queries.ts   # React Query hooks
 │   │   ├── clients/
 │   │   │   ├── components/
 │   │   │   │   ├── clients-table.tsx
 │   │   │   │   └── client-form.tsx
-│   │   │   ├── api.ts
-│   │   │   ├── validators.ts
-│   │   │   └── types.ts
+│   │   │   ├── hooks/
+│   │   │   │   └── use-client-queries.ts # React Query hooks
+│   │   │   └── validators.ts
 │   │   ├── trainers/
 │   │   │   ├── components/
 │   │   │   │   ├── trainers-table.tsx
 │   │   │   │   └── trainer-form.tsx
-│   │   │   ├── api.ts
-│   │   │   ├── validators.ts
-│   │   │   └── types.ts
+│   │   │   ├── hooks/
+│   │   │   │   └── use-trainer-queries.ts # React Query hooks
+│   │   │   └── validators.ts
 │   │   └── exercises/
 │   │       ├── components/
 │   │       │   ├── exercise-card.tsx     # Card with image, muscle chip, actions
 │   │       │   ├── exercise-grid.tsx     # Search/filter grid with pagination
-│   │       │   └── exercise-form.tsx     # Create/edit modal form
-│   │       ├── api.ts
+│   │       │   ├── exercise-form.tsx     # Create/edit modal form
+│   │       │   ├── exercise-detail-modal.tsx
+│   │       │   └── muscle-tags-input.tsx
+│   │       ├── hooks/
+│   │       │   └── use-exercise-queries.ts # React Query hooks
 │   │       ├── validators.ts
-│   │       └── types.ts
+│   │       └── constants.ts              # UI constants (muscle groups, colors)
+│   ├── services/                         # API service layer
+│   │   ├── auth.service.ts
+│   │   ├── client.service.ts
+│   │   ├── exercise.service.ts
+│   │   ├── profile.service.ts
+│   │   ├── trainer.service.ts
+│   │   └── user.service.ts
 │   ├── lib/                              # App configuration and utilities
 │   │   ├── api-client.ts                 # Fetch wrapper: JWT injection, error normalization
 │   │   ├── query-client.ts               # TanStack Query client (staleTime: 5min, retry: 1)
@@ -97,9 +105,9 @@ apps/web/
 │   │   ├── roles.ts                      # Role constants + hasRole() helper
 │   │   └── errors.ts                     # normalizeError() utility
 │   ├── hooks/                            # Shared hooks
-│   └── types/                            # Global TypeScript types
-│       ├── api.ts                        # ApiResponse<T>, PaginatedData<T>, ApiError, User, Role
-│       └── auth.ts                       # LoginRequest, JwtClaims, AuthState
+│   └── types/                            # Legacy local types (prefer @fittrackpro/shared)
+│       ├── api.ts                        # Re-exports from shared for convenience
+│       └── auth.ts                       # Re-exports from shared for convenience
 ```
 
 ## Entrypoint flow
@@ -142,7 +150,9 @@ queryClient = new QueryClient({
 
 ## Component patterns
 
-- **Feature modules** (src/features/): Each domain (auth, users, clients, workouts) is self-contained with its own types, API (queries/mutations), components, and hooks. Pages import from features, never the reverse.
+- **Feature modules** (src/features/): Each domain (auth, users, clients, trainers, exercises) contains only UI-layer code: components, React Query hooks, validators, and UI constants. No direct API calls or domain type definitions — those live in services/ and packages/shared/. Pages import from features, never the reverse.
+- **Service layer** (src/services/): Pure API functions (fetch, create, update, delete) that abstract communication with the backend (REST API via apiClient or Supabase queries). Services import their types from `@fittrackpro/shared` and do not import from features.
+- **Shared package** (packages/shared/ @fittrackpro/shared): Source of truth for all domain types (`ExerciseRow`, `ClientRow`, `UserRow`, `TrainerWithProfile`, `ProfileRow`) and generic API types (`PaginatedData<T>`, `ApiResponse<T>`, `ApiError`). Used by both web and mobile apps.
 - **Pages are thin**: A page.tsx only sets up layout, role guards, and composes feature components. No business logic.
 - **Shared components** (src/components/): Generic, reusable UI like DataTable, FormField, RoleGuard, EmptyState.
 - **Custom hooks**: Extract reusable logic per feature (use-pagination.tsx for data table pagination, use-debounce.tsx for search).

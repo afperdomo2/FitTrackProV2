@@ -13,12 +13,12 @@ import {
   type CreateTrainerFormData,
   type UpdateTrainerFormData,
 } from '../validators';
-import type { TrainerRow } from '@/services/trainer.service';
+import type { TrainerWithProfile } from '@fittrackpro/shared';
 
 interface TrainerFormProps {
   isOpen: boolean;
   onClose: () => void;
-  trainer?: TrainerRow;
+  trainer?: TrainerWithProfile;
 }
 
 export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {

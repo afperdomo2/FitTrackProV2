@@ -7,13 +7,13 @@ import { DataTable, type Column } from '@/components/data-table/data-table';
 import { RefreshButton } from '@/components/data-table/refresh-button';
 import { useTrainers, useDeleteTrainer } from '../hooks/use-trainer-queries';
 import { TrainerForm } from './trainer-form';
-import type { TrainerRow } from '@/services/trainer.service';
+import type { TrainerWithProfile } from '@fittrackpro/shared';
 
 export function TrainersTable() {
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingTrainer, setEditingTrainer] = useState<TrainerRow | undefined>(undefined);
-  const [deletingTrainer, setDeletingTrainer] = useState<TrainerRow | null>(null);
+  const [editingTrainer, setEditingTrainer] = useState<TrainerWithProfile | undefined>(undefined);
+  const [deletingTrainer, setDeletingTrainer] = useState<TrainerWithProfile | null>(null);
   const { data, isLoading } = useTrainers({ page });
   const deleteTrainer = useDeleteTrainer();
 
@@ -22,7 +22,7 @@ export function TrainersTable() {
     setModalOpen(true);
   };
 
-  const openEdit = (trainer: TrainerRow) => {
+  const openEdit = (trainer: TrainerWithProfile) => {
     setEditingTrainer(trainer);
     setModalOpen(true);
   };
@@ -32,7 +32,7 @@ export function TrainersTable() {
     setEditingTrainer(undefined);
   };
 
-  const columns: Column<TrainerRow>[] = [
+  const columns: Column<TrainerWithProfile>[] = [
     { key: 'name', label: 'Nombre', align: 'left', render: (t) => t.profiles?.name },
     { key: 'email', label: 'Email', align: 'left', render: (t) => t.profiles?.email },
     { key: 'speciality', label: 'Especialidad', align: 'left' },
@@ -40,7 +40,7 @@ export function TrainersTable() {
       key: 'is_active',
       label: 'Estado',
       align: 'center',
-      render: (trainer: TrainerRow) => (
+      render: (trainer: TrainerWithProfile) => (
         <Chip color={trainer.is_active ? 'success' : 'danger'} variant="soft" size="sm">
           {trainer.is_active ? 'Activo' : 'Inactivo'}
         </Chip>
@@ -50,7 +50,7 @@ export function TrainersTable() {
       key: 'actions',
       label: 'Acciones',
       align: 'center',
-      render: (trainer: TrainerRow) => (
+      render: (trainer: TrainerWithProfile) => (
         <div className="flex justify-center gap-2">
           <Button size="sm" variant="secondary" onPress={() => openEdit(trainer)}>
             <Icon icon="lucide:pencil" className="size-4" />
@@ -82,7 +82,7 @@ export function TrainersTable() {
           </Button>
         </div>
       </div>
-      <DataTable<TrainerRow>
+      <DataTable<TrainerWithProfile>
         columns={columns}
         data={data?.data ?? []}
         page={page}

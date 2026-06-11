@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react';
 import { RefreshButton } from '@/components/data-table/refresh-button';
 import { EmptyState } from '@/components/layout/empty-state';
 import { Pagination } from '@/components/data-table/pagination';
-import { useExercises, useDeleteExercise } from '../api';
+import { useExercises, useDeleteExercise } from '../hooks/use-exercise-queries';
 import { ExerciseCard } from './exercise-card';
 import { ExerciseForm } from './exercise-form';
 import { ExerciseDetailModal } from './exercise-detail-modal';
-import { MUSCLE_GROUPS, type ExerciseRow } from '../types';
+import { MUSCLE_GROUPS } from '../constants';
+import type { ExerciseRow } from '@fittrackpro/shared';
 
 export function ExerciseGrid() {
   const [page, setPage] = useState(1);

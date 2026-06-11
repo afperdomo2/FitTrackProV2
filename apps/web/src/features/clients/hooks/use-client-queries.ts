@@ -1,8 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api-client';
 import { queryClient } from '@/lib/query-client';
-import type { PaginatedData } from '@fittrackpro/shared';
-import type { ClientRow } from './types';
+import { fetchClients, createClient, updateClient, deleteClient } from '@/services/client.service';
 
 const CLIENTS_KEY = ['clients'] as const;
 
@@ -15,7 +13,7 @@ export function useClients(params: UseClientsParams = {}) {
   const { page = 1, perPage = 20 } = params;
   return useQuery({
     queryKey: [...CLIENTS_KEY, { page, perPage }],
-    queryFn: () => apiClient<PaginatedData<ClientRow>>(`/clients?page=${page}&per_page=${perPage}`),
+    queryFn: () => fetchClients(page, perPage),
     placeholderData: (prev) => prev,
   });
 }
@@ -30,11 +28,7 @@ export function useCreateClient() {
       weight?: string;
       height?: string;
       birth_date?: string;
-    }) =>
-      apiClient<ClientRow>('/clients', {
-        method: 'POST',
-        body: JSON.stringify(sanitizeClientData(data)),
-      }),
+    }) => createClient(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CLIENTS_KEY });
     },
@@ -52,11 +46,7 @@ export function useUpdateClient() {
       weight?: string;
       height?: string;
       birth_date?: string;
-    }) =>
-      apiClient<ClientRow>(`/clients/${data.id}`, {
-        method: 'PUT',
-        body: JSON.stringify(sanitizeClientData(data)),
-      }),
+    }) => updateClient(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CLIENTS_KEY });
     },
@@ -65,25 +55,9 @@ export function useUpdateClient() {
 
 export function useDeleteClient() {
   return useMutation({
-    mutationFn: (id: string) => apiClient<void>(`/clients/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => deleteClient(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CLIENTS_KEY });
     },
   });
-}
-
-function sanitizeClientData(data: Record<string, unknown>) {
-  const result: Record<string, unknown> = { ...data };
-  for (const key of ['goal', 'fitness_level', 'weight', 'height', 'birth_date']) {
-    if (!result[key] || result[key] === '') {
-      result[key] = null;
-    }
-  }
-  if ('weight' in result && result.weight !== null) {
-    result.weight = Number(result.weight);
-  }
-  if ('height' in result && result.height !== null) {
-    result.height = Number(result.height);
-  }
-  return result;
 }

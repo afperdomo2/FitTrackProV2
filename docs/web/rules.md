@@ -22,7 +22,7 @@
 
 ## Component architecture
 
-- Feature modules in `src/features/<name>/` with: `api.ts`, `types.ts`, `components/`, `hooks/`.
+- Feature modules in `src/features/<name>/` with: `components/`, `hooks/`, `validators.ts`, `constants.ts`.
 - Pages are thin — import and compose from feature modules.
 - Shared UI components in `src/components/` are generic and reusable.
 - Every component must be under 150 lines. Extract hooks or sub-components when exceeded.
@@ -106,7 +106,7 @@ Ver ejemplo en `src/features/trainers/components/trainers-table.tsx`.
 
 ### Módulo de referencia
 
-`features/trainers/` es el template a replicar para nuevos módulos CRUD: `types.ts` → `api.ts` → `components/trainers-table.tsx` + `components/[entity]-form.tsx` → página.
+`features/trainers/` es el template a replicar para nuevos módulos CRUD: `services/<name>.service.ts` (API + tipos) → `hooks/use-<name>-queries.ts` (React Query) → `components/<name>-table.tsx` + `components/<name>-form.tsx` → página.
 
 ## Edición en modal con datos frescos
 
@@ -119,13 +119,13 @@ Cuando un elemento se edita dentro de un modal (o cualquier componente inline en
 3. Mientras se cargan los datos frescos, el modal muestra un `Spinner`.
 4. Cuando los datos llegan, se resetea el formulario con `form.reset(data)`.
 
-### Ejemplo (`features/exercises/api.ts`)
+### Ejemplo (`features/exercises/hooks/use-exercise-queries.ts`)
 
 ```ts
 export function useExercise(id: string | null) {
   return useQuery({
     queryKey: [...KEY, id],
-    queryFn: () => apiClient<Entity>(`/entities/${id}`),
+    queryFn: () => fetchExercise(id!),
     enabled: !!id,
     staleTime: 0, // ← siempre refetch
   });
@@ -184,7 +184,19 @@ export function useExercise(id: string | null) {
 
 - Types, constants, and utilities shared between web and mobile live in `packages/shared/` (`@fittrackpro/shared`).
 - Import via `import { ... } from '@fittrackpro/shared'`.
-- Current exports: `Role`, `User`, `ApiResponse<T>`, `PaginatedData<T>`, `ApiError`, `LoginRequest`, `RegisterRequest`, `LoginResponse`, `JwtClaims`, `AuthState`, `ROLES` const, `hasRole()`.
+- Current exports include: `Role`, `User`, `ClientRow`, `UserRow`, `TrainerWithProfile`, `ExerciseRow`, `ProfileRow`, `ApiResponse<T>`, `PaginatedData<T>`, `ApiError`, `LoginRequest`, `RegisterRequest`, `LoginResponse`, `JwtClaims`, `AuthState`, `ROLES`, `hasRole()`.
+
+## Dependencies
+
+| Package                   | Use                                             |
+| ------------------------- | ----------------------------------------------- |
+| `@heroui/react`           | UI components (Button, Card, Input, Chip, etc.) |
+| `@heroui/styles`          | HeroUI Tailwind v4 CSS import                   |
+| `@tanstack/react-query`   | Server state management                         |
+| `react-hook-form` + `zod` | Form validation                                 |
+| `sonner`                  | Toast notifications                             |
+| `next-themes`             | Dark/light mode                                 |
+| `atob` (nativo)           | JWT payload decoding                            |
 
 ## Pre-commit checks
 

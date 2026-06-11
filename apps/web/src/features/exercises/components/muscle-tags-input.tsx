@@ -11,7 +11,7 @@ import {
   TagGroup,
   useFilter,
 } from '@heroui/react';
-import { COMMON_SECONDARY_MUSCLES } from '../types';
+import { COMMON_SECONDARY_MUSCLES } from '../constants';
 
 interface SecondaryMusclesInputProps {
   value: string[];

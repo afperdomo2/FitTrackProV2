@@ -17,14 +17,14 @@ import { Icon } from '@iconify/react';
 import { useForm, useController } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { useCreateExercise, useUpdateExercise, useExercise } from '../api';
+import { useCreateExercise, useUpdateExercise, useExercise } from '../hooks/use-exercise-queries';
 import {
   createExerciseSchema,
   updateExerciseSchema,
   type CreateExerciseFormData,
   type UpdateExerciseFormData,
 } from '../validators';
-import { MUSCLE_GROUPS } from '../types';
+import { MUSCLE_GROUPS } from '../constants';
 import { SecondaryMusclesInput } from './muscle-tags-input';
 
 interface ExerciseFormProps {
