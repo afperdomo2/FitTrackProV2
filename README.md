@@ -64,3 +64,12 @@ pnpm dev:web                # arranca frontend
 ```
 
 **Requisitos**: Node ≥ 22, pnpm
+
+## ✅ Pre-commit hooks
+
+Al hacer `git commit`, Lefthook ejecuta automáticamente:
+
+1. **Lint** (`pnpm lint`) — ESLint en todo el monorepo
+2. **Type-check** (`pnpm --filter web type-check`) — `tsc --noEmit` en web
+
+Si alguna validación falla, el commit se cancela.

@@ -16,11 +16,17 @@
     "gen:types": "supabase gen types --project-id piuipsppnoeelembbtqc --lang=typescript --schema public > packages/shared/src/database.types.ts"
   },
   "devDependencies": {
-    "turbo": "^2.5.0",
+    "lefthook": "^2.1.9",
     "prettier": "^3.5.0",
+    "turbo": "^2.5.0",
     "typescript": "^5.8.0"
   },
   "packageManager": "pnpm@10.30.3",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "lefthook"
+    ]
+  },
   "engines": {
     "node": ">=22"
   }

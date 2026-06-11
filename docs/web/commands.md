@@ -35,10 +35,12 @@ pnpm lint               # turbo lint (all apps)
 pnpm --filter web lint  # eslint only for web
 ```
 
-## Verify (format + lint + typecheck)
+## Verify (format + lint)
 
 After every change to TS/TSX/JS files, run:
 
 ```bash
-pnpm format && pnpm --filter web lint && pnpm --filter web build
+pnpm format && pnpm --filter web lint
 ```
+
+> Run `pnpm --filter web build` only when adding new dependencies or changing core project files (configs, middleware, layouts). It is too heavy for routine component/form/api changes.

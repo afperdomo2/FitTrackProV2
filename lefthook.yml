@@ -1,0 +1,12 @@
+pre-commit:
+  parallel: false
+  commands:
+    lint:
+      glob: "*.{ts,tsx,js,jsx}"
+      run: pnpm lint
+      fail_text: 'Errores de lint. Corrígelos antes de hacer commit.'
+
+    type-check:
+      glob: "*.{ts,tsx,js,jsx}"
+      run: pnpm --filter web type-check
+      fail_text: 'Errores de TypeScript. Corrígelos antes de hacer commit.'

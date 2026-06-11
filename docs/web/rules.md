@@ -9,8 +9,8 @@
 
 ## Workflow
 
-- **After modifying any TS/TSX/JS file**, run `pnpm format` (or `pnpm --filter web format` for only web) then `pnpm --filter web lint` before committing.
-- Run `pnpm --filter web build` to verify no TypeScript errors before pushing.
+- **After modifying any TS/TSX/JS file**, run `pnpm format` then `pnpm --filter web lint` before committing.
+- Run `pnpm --filter web build` only when adding new dependencies or changing core project files (configs, middleware, layouts). Too heavy for routine component/form/api changes.
 
 ## Styling
 
