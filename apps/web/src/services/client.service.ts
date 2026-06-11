@@ -1,11 +1,32 @@
-import type { PaginatedData, ClientRow } from '@fittrackpro/shared';
-import { apiClient } from '@/lib/api-client';
+import type { PaginatedData, ClientWithProfile } from '@fittrackpro/shared';
+import { supabase } from '@/lib/supabase/client';
 
 export async function fetchClients(
   page: number,
   perPage: number,
-): Promise<PaginatedData<ClientRow>> {
-  return apiClient<PaginatedData<ClientRow>>(`/clients?page=${page}&per_page=${perPage}`);
+): Promise<PaginatedData<ClientWithProfile>> {
+  const from = (page - 1) * perPage;
+  const to = from + perPage - 1;
+
+  const { data, count, error } = await supabase
+    .from('clients')
+    .select('*, profiles(name, email, role)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+
+  if (error) throw error;
+
+  const total = count ?? 0;
+
+  return {
+    data: data as unknown as ClientWithProfile[],
+    meta: {
+      page,
+      per_page: perPage,
+      total,
+      total_pages: Math.ceil(total / perPage),
+    },
+  };
 }
 
 export async function createClient(data: {
@@ -13,14 +34,23 @@ export async function createClient(data: {
   name: string;
   goal?: string;
   fitness_level?: string;
-  weight?: string;
-  height?: string;
+  weight?: number;
+  height?: number;
   birth_date?: string;
-}): Promise<ClientRow> {
-  return apiClient<ClientRow>('/clients', {
-    method: 'POST',
-    body: JSON.stringify(sanitizeClientData(data)),
+}): Promise<ClientWithProfile & { defaultPassword?: string }> {
+  const { data: result, error } = await supabase.functions.invoke('create-client', {
+    body: {
+      email: data.email,
+      name: data.name,
+      goal: data.goal || null,
+      fitness_level: data.fitness_level || null,
+      weight: data.weight ?? null,
+      height: data.height ?? null,
+      birth_date: data.birth_date || null,
+    },
   });
+  if (error) throw error;
+  return result as unknown as ClientWithProfile & { defaultPassword?: string };
 }
 
 export async function updateClient(data: {
@@ -29,32 +59,40 @@ export async function updateClient(data: {
   is_active: boolean;
   goal?: string;
   fitness_level?: string;
-  weight?: string;
-  height?: string;
+  weight?: number;
+  height?: number;
   birth_date?: string;
-}): Promise<ClientRow> {
-  return apiClient<ClientRow>(`/clients/${data.id}`, {
-    method: 'PUT',
-    body: JSON.stringify(sanitizeClientData(data)),
-  });
+}): Promise<ClientWithProfile> {
+  const { data: existing } = await supabase
+    .from('clients')
+    .select('profile_id')
+    .eq('id', data.id)
+    .single();
+
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({ name: data.name })
+    .eq('id', existing?.profile_id ?? '');
+  if (profileError) throw profileError;
+
+  const { data: client, error } = await supabase
+    .from('clients')
+    .update({
+      is_active: data.is_active,
+      goal: data.goal || null,
+      fitness_level: data.fitness_level || null,
+      weight: data.weight ?? null,
+      height: data.height ?? null,
+      birth_date: data.birth_date || null,
+    })
+    .eq('id', data.id)
+    .select('*, profiles(name, email, role)')
+    .single();
+  if (error) throw error;
+  return client as unknown as ClientWithProfile;
 }
 
 export async function deleteClient(id: string): Promise<void> {
-  return apiClient<void>(`/clients/${id}`, { method: 'DELETE' });
-}
-
-function sanitizeClientData(data: Record<string, unknown>) {
-  const result: Record<string, unknown> = { ...data };
-  for (const key of ['goal', 'fitness_level', 'weight', 'height', 'birth_date']) {
-    if (!result[key] || result[key] === '') {
-      result[key] = null;
-    }
-  }
-  if ('weight' in result && result.weight !== null) {
-    result.weight = Number(result.weight);
-  }
-  if ('height' in result && result.height !== null) {
-    result.height = Number(result.height);
-  }
-  return result;
+  const { error } = await supabase.from('clients').delete().eq('id', id);
+  if (error) throw error;
 }

@@ -10,7 +10,7 @@ interface UseClientsParams {
 }
 
 export function useClients(params: UseClientsParams = {}) {
-  const { page = 1, perPage = 20 } = params;
+  const { page = 1, perPage = 10 } = params;
   return useQuery({
     queryKey: [...CLIENTS_KEY, { page, perPage }],
     queryFn: () => fetchClients(page, perPage),
@@ -25,8 +25,8 @@ export function useCreateClient() {
       name: string;
       goal?: string;
       fitness_level?: string;
-      weight?: string;
-      height?: string;
+      weight?: number;
+      height?: number;
       birth_date?: string;
     }) => createClient(data),
     onSuccess: () => {
@@ -43,8 +43,8 @@ export function useUpdateClient() {
       is_active: boolean;
       goal?: string;
       fitness_level?: string;
-      weight?: string;
-      height?: string;
+      weight?: number;
+      height?: number;
       birth_date?: string;
     }) => updateClient(data),
     onSuccess: () => {

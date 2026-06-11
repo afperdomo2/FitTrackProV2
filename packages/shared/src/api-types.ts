@@ -1,12 +1,9 @@
 import type { Role } from './types';
 
-export interface ClientRow {
+export interface ClientWithProfile {
   id: string;
-  user_id: string;
+  profile_id: string;
   trainer_id: string;
-  name: string;
-  email: string;
-  role: string;
   is_active: boolean;
   goal: string | null;
   fitness_level: string | null;
@@ -15,6 +12,11 @@ export interface ClientRow {
   birth_date: string | null;
   created_at: string;
   updated_at: string;
+  profiles: {
+    name: string;
+    email: string;
+    role: Role;
+  };
 }
 
 export interface UserRow {

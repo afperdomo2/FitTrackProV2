@@ -65,6 +65,40 @@ pnpm dev:web                # arranca frontend
 
 **Requisitos**: Node ≥ 22, pnpm
 
+## ☁️ Supabase Edge Functions
+
+Las edge functions se usan para crear usuarios (auth + profile + registro específico) en una sola transacción atómica.
+
+| Función          | Creador | Rol destino | Variable de contraseña     |
+| ---------------- | ------- | ----------- | -------------------------- |
+| `create-trainer` | Admin   | `trainer`   | `TRAINER_DEFAULT_PASSWORD` |
+| `create-client`  | Trainer | `client`    | `CLIENT_DEFAULT_PASSWORD`  |
+
+### Despliegue
+
+Hay dos formas de crear una edge function en Supabase:
+
+**1. Via MCP (recomendado)** — usando la herramienta `supabase2_deploy_edge_function` del MCP de Supabase. Sube el archivo `index.ts` directamente.
+
+**2. Copiando el código en el Dashboard** — ir a Supabase → Edge Functions → Create, pegar el contenido de `supabase/functions/<name>/index.ts` y guardar.
+
+### Variables de entorno (secrets)
+
+Las edge functions requieren dos secrets configurados manualmente en Supabase:
+
+| Variable                   | Dónde configurarlo                            |
+| -------------------------- | --------------------------------------------- |
+| `TRAINER_DEFAULT_PASSWORD` | Supabase Dashboard → Edge Functions → Secrets |
+| `CLIENT_DEFAULT_PASSWORD`  | Supabase Dashboard → Edge Functions → Secrets |
+
+Ambos están documentados en `.env.example` (raíz del proyecto). No hay valores por defecto — hay que crearlos manualmente con una contraseña segura.
+
+### Consumo desde el frontend
+
+Las funciones se invocan desde la web vía `supabase.functions.invoke('create-client', { body: {...} })`. La autenticación se maneja automáticamente con el JWT del usuario logueado.
+
+> ⚠️ No hay despliegue automático. Cada vez que se modifique una edge function hay que subirla nuevamente ya sea por MCP, Dashboard o CLI. Ver [`docs/supabase/edge-functions.md`](docs/supabase/edge-functions.md) para el flujo detallado.
+
 ## ✅ Pre-commit hooks
 
 Al hacer `git commit`, Lefthook ejecuta automáticamente:

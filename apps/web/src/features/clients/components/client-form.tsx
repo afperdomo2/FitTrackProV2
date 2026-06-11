@@ -15,12 +15,12 @@ import {
   type CreateClientFormData,
   type UpdateClientFormData,
 } from '../validators';
-import type { ClientRow } from '@fittrackpro/shared';
+import type { ClientWithProfile } from '@fittrackpro/shared';
 
 interface ClientFormProps {
   isOpen: boolean;
   onClose: () => void;
-  client?: ClientRow;
+  client?: ClientWithProfile;
 }
 
 export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
@@ -46,7 +46,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
     resolver: zodResolver(updateClientSchema),
     mode: 'onChange',
     defaultValues: {
-      name: client?.name ?? '',
+      name: client?.profiles?.name ?? '',
       is_active: client?.is_active ?? true,
       goal: client?.goal ?? '',
       fitness_level: client?.fitness_level ?? '',
@@ -78,7 +78,7 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
   useEffect(() => {
     if (client) {
       updateForm.reset({
-        name: client.name,
+        name: client.profiles?.name ?? '',
         is_active: client.is_active,
         goal: client.goal ?? '',
         fitness_level: client.fitness_level ?? '',
@@ -101,8 +101,18 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
 
   const handleCreate = async (data: CreateClientFormData) => {
     try {
-      await createClient.mutateAsync(data);
-      toast.success('Cliente creado correctamente');
+      const result = await createClient.mutateAsync({
+        email: data.email,
+        name: data.name,
+        goal: data.goal || undefined,
+        fitness_level: data.fitness_level || undefined,
+        weight: data.weight ? Number(data.weight) : undefined,
+        height: data.height ? Number(data.height) : undefined,
+        birth_date: data.birth_date || undefined,
+      });
+      toast.success(
+        `Cliente creado. Contraseña temporal: ${(result as { defaultPassword?: string }).defaultPassword ?? 'contacta al administrador'}`,
+      );
       onClose();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Error al crear cliente';
@@ -113,7 +123,16 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
   const handleUpdate = async (data: UpdateClientFormData) => {
     if (!client) return;
     try {
-      await updateClient.mutateAsync({ id: client.id, ...data });
+      await updateClient.mutateAsync({
+        id: client.id,
+        name: data.name,
+        is_active: data.is_active,
+        goal: data.goal || undefined,
+        fitness_level: data.fitness_level || undefined,
+        weight: data.weight ? Number(data.weight) : undefined,
+        height: data.height ? Number(data.height) : undefined,
+        birth_date: data.birth_date || undefined,
+      });
       toast.success('Cliente actualizado correctamente');
       onClose();
     } catch (err) {
@@ -158,6 +177,13 @@ export function ClientForm({ isOpen, onClose, client }: ClientFormProps) {
                     <p className="text-xs text-danger -mt-3">
                       {updateForm.formState.errors.name.message}
                     </p>
+                  )}
+
+                  {client && (
+                    <TextField className="w-full" name="email" variant="secondary" isDisabled>
+                      <Label>Email</Label>
+                      <Input value={client.profiles?.email ?? ''} />
+                    </TextField>
                   )}
 
                   <TextField className="w-full" name="goal" variant="secondary">

@@ -1,12 +1,11 @@
 'use client';
-
 import { RoleGuard } from '@/components/ui/role-guard';
-import { ClientsTable } from '@/features/clients/components/clients-table';
+import { ClientCards } from '@/features/clients/components/client-cards';
 
 export default function ClientsPage() {
   return (
     <RoleGuard roles="trainer">
-      <ClientsTable />
+      <ClientCards />
     </RoleGuard>
   );
 }

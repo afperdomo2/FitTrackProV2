@@ -1,11 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, Dropdown, Label } from '@heroui/react';
+import { Avatar, Button, Chip, Dropdown, Label } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 interface TopbarProps {
   onMenuClick: () => void;
@@ -14,6 +15,7 @@ interface TopbarProps {
 export function Topbar({ onMenuClick }: TopbarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const breakpoint = useBreakpoint();
 
   return (
     <header className="flex items-center justify-between h-14 px-4 sm:px-6 border-b border-border bg-background shrink-0">
@@ -35,6 +37,15 @@ export function Topbar({ onMenuClick }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <Chip
+          variant="secondary"
+          size="sm"
+          className="hidden sm:inline-flex font-mono text-[10px] tracking-wider uppercase gap-1"
+        >
+          <Icon icon="lucide:monitor" className="size-3" />
+          <Chip.Label>{breakpoint}</Chip.Label>
+        </Chip>
+
         <ThemeToggle />
 
         <Dropdown>
