@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email, name, speciality } = await req.json();
+    const { email, name, speciality, max_clients_limit } = await req.json();
 
     if (!email || !name) {
       return new Response(JSON.stringify({ error: 'email y name son requeridos' }), {
@@ -124,7 +124,11 @@ Deno.serve(async (req) => {
 
     const { data: trainer, error: trainerError } = await supabaseAdmin
       .from('trainers')
-      .insert({ profile_id: userId, speciality: speciality ?? null })
+      .insert({
+        profile_id: userId,
+        speciality: speciality ?? null,
+        max_clients_limit: max_clients_limit ?? 5,
+      })
       .select('*, profiles(name, email, role)')
       .single();
 

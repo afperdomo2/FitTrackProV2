@@ -25,7 +25,12 @@ export function useTrainers(params: UseTrainersParams = {}) {
 
 export function useCreateTrainer() {
   return useMutation({
-    mutationFn: (data: { email: string; name: string; speciality?: string }) => createTrainer(data),
+    mutationFn: (data: {
+      email: string;
+      name: string;
+      speciality?: string;
+      max_clients_limit?: number;
+    }) => createTrainer(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TRAINERS_KEY });
     },
@@ -40,6 +45,7 @@ export function useUpdateTrainer() {
       name: string;
       is_active: boolean;
       speciality?: string;
+      max_clients_limit: number;
     }) => updateTrainer(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: TRAINERS_KEY });

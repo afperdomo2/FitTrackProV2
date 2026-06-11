@@ -7,8 +7,12 @@ create table public.trainers (
   profile_id uuid not null unique references public.profiles(id) on delete cascade,
   is_active boolean not null default true,
   speciality text,
+  current_clients_count integer not null default 0,
+  max_clients_limit integer not null default 5,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint check_max_clients_limit_positive check (max_clients_limit > 0),
+  constraint check_max_clients_gte_current check (max_clients_limit >= current_clients_count)
 );
 
 -- 2. Trigger para actualizar updated_at automáticamente

@@ -92,24 +92,30 @@ export type Database = {
       trainers: {
         Row: {
           created_at: string;
+          current_clients_count: number;
           id: string;
           is_active: boolean;
+          max_clients_limit: number;
           profile_id: string;
           speciality: string | null;
           updated_at: string;
         };
         Insert: {
           created_at?: string;
+          current_clients_count?: number;
           id?: string;
           is_active?: boolean;
+          max_clients_limit?: number;
           profile_id: string;
           speciality?: string | null;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
+          current_clients_count?: number;
           id?: string;
           is_active?: boolean;
+          max_clients_limit?: number;
           profile_id?: string;
           speciality?: string | null;
           updated_at?: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertDialog, Button, Chip } from '@heroui/react';
+import { AlertDialog, Button, Chip, ProgressBar } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { DataTable, type Column } from '@/components/data-table/data-table';
@@ -33,9 +33,49 @@ export function TrainersTable() {
   };
 
   const columns: Column<TrainerWithProfile>[] = [
-    { key: 'name', label: 'Nombre', align: 'left', render: (t) => t.profiles?.name },
+    {
+      key: 'name',
+      label: 'Nombre',
+      align: 'left',
+      render: (t) => (
+        <div className="flex flex-col">
+          <span>{t.profiles?.name}</span>
+          {t.speciality && <span className="text-xs text-muted">{t.speciality}</span>}
+        </div>
+      ),
+    },
     { key: 'email', label: 'Email', align: 'left', render: (t) => t.profiles?.email },
-    { key: 'speciality', label: 'Especialidad', align: 'left' },
+    {
+      key: 'clients',
+      label: 'Clientes',
+      align: 'center',
+      render: (trainer: TrainerWithProfile) => {
+        const ratio =
+          trainer.max_clients_limit > 0
+            ? trainer.current_clients_count / trainer.max_clients_limit
+            : 0;
+        const color = ratio >= 1 ? 'danger' : ratio >= 0.8 ? 'warning' : 'success';
+        return (
+          <div className="flex flex-col items-center gap-1">
+            <ProgressBar
+              aria-label="Capacidad de clientes"
+              className="w-full max-w-28"
+              maxValue={trainer.max_clients_limit}
+              value={trainer.current_clients_count}
+              size="sm"
+              color={color}
+            >
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
+            <span className="text-xs text-muted">
+              {trainer.current_clients_count}/{trainer.max_clients_limit}
+            </span>
+          </div>
+        );
+      },
+    },
     {
       key: 'is_active',
       label: 'Estado',

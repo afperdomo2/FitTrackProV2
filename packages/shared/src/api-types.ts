@@ -34,6 +34,8 @@ export interface TrainerWithProfile {
   speciality: string | null;
   created_at: string;
   updated_at: string;
+  current_clients_count: number;
+  max_clients_limit: number;
   profiles: {
     name: string;
     email: string;

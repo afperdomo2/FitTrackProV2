@@ -21,21 +21,16 @@ export async function GET() {
     );
   }
 
-  const supabaseAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    serviceRoleKey,
-    { auth: { persistSession: false } },
-  );
+  const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
 
   const { data: sessions, error: rpcError } = await supabaseAdmin.rpc('get_user_sessions', {
     p_user_id: user.id,
   });
 
   if (rpcError) {
-    return NextResponse.json(
-      { success: false, message: rpcError.message },
-      { status: 500 },
-    );
+    return NextResponse.json({ success: false, message: rpcError.message }, { status: 500 });
   }
 
   return NextResponse.json({ success: true, data: sessions ?? [] });

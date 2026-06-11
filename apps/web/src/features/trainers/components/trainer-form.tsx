@@ -29,7 +29,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
   const createForm = useForm<CreateTrainerFormData>({
     resolver: zodResolver(createTrainerSchema),
     mode: 'onChange',
-    defaultValues: { email: '', name: '', speciality: '' },
+    defaultValues: { email: '', name: '', speciality: '', max_clients_limit: 5 },
   });
 
   const updateForm = useForm<UpdateTrainerFormData>({
@@ -39,6 +39,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
       name: trainer?.profiles?.name ?? '',
       is_active: trainer?.is_active ?? true,
       speciality: trainer?.speciality ?? '',
+      max_clients_limit: trainer?.max_clients_limit ?? 5,
     },
   });
 
@@ -49,7 +50,7 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
 
   useEffect(() => {
     if (isOpen) {
-      createForm.reset({ email: '', name: '', speciality: '' });
+      createForm.reset({ email: '', name: '', speciality: '', max_clients_limit: 5 });
     }
   }, [isOpen]);
 
@@ -59,15 +60,21 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
         name: trainer.profiles?.name ?? '',
         is_active: trainer.is_active,
         speciality: trainer.speciality ?? '',
+        max_clients_limit: trainer.max_clients_limit,
       });
     } else {
-      updateForm.reset({ name: '', is_active: true, speciality: '' });
+      updateForm.reset({ name: '', is_active: true, speciality: '', max_clients_limit: 5 });
     }
   }, [trainer]);
 
   const handleCreate = async (data: CreateTrainerFormData) => {
     try {
-      const result = await createTrainer.mutateAsync(data);
+      const result = await createTrainer.mutateAsync({
+        email: data.email,
+        name: data.name,
+        speciality: data.speciality,
+        max_clients_limit: data.max_clients_limit,
+      });
       toast.success(
         `Entrenador creado. Contraseña temporal: ${(result as { defaultPassword?: string }).defaultPassword ?? 'contacta al administrador'}`,
       );
@@ -80,11 +87,22 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
 
   const handleUpdate = async (data: UpdateTrainerFormData) => {
     if (!trainer) return;
+
+    if (data.max_clients_limit < trainer.current_clients_count) {
+      updateForm.setError('max_clients_limit', {
+        message: 'No puede ser menor que la cantidad actual de clientes',
+      });
+      return;
+    }
+
     try {
       await updateTrainer.mutateAsync({
         id: trainer.id,
         profile_id: trainer.profile_id,
-        ...data,
+        name: data.name,
+        is_active: data.is_active,
+        speciality: data.speciality,
+        max_clients_limit: data.max_clients_limit,
       });
       toast.success('Entrenador actualizado correctamente');
       onClose();
@@ -149,6 +167,44 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
                       }
                     />
                   </TextField>
+
+                  {trainer && (
+                    <TextField
+                      className="w-full"
+                      name="current_clients_count"
+                      variant="secondary"
+                      isDisabled
+                    >
+                      <Label>Clientes actuales</Label>
+                      <Input value={String(trainer.current_clients_count)} />
+                    </TextField>
+                  )}
+
+                  <TextField
+                    className="w-full"
+                    name="max_clients_limit"
+                    variant="secondary"
+                    isInvalid={!!updateForm.formState.errors.max_clients_limit}
+                  >
+                    <Label>
+                      Máximo de clientes <span className="text-danger ml-0.5">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={String(updateForm.watch('max_clients_limit') ?? '')}
+                      onChange={(e) =>
+                        updateForm.setValue('max_clients_limit', Number(e.target.value), {
+                          shouldValidate: true,
+                        })
+                      }
+                    />
+                  </TextField>
+                  {updateForm.formState.errors.max_clients_limit && (
+                    <p className="text-xs text-danger -mt-3">
+                      {updateForm.formState.errors.max_clients_limit.message}
+                    </p>
+                  )}
 
                   <Switch
                     isSelected={isActiveController.field.value}
@@ -236,6 +292,33 @@ export function TrainerForm({ isOpen, onClose, trainer }: TrainerFormProps) {
                       }
                     />
                   </TextField>
+
+                  <TextField
+                    className="w-full"
+                    name="max_clients_limit"
+                    variant="secondary"
+                    isInvalid={!!createForm.formState.errors.max_clients_limit}
+                  >
+                    <Label>
+                      Máximo de clientes <span className="text-danger ml-0.5">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="5"
+                      value={String(createForm.watch('max_clients_limit') ?? '')}
+                      onChange={(e) =>
+                        createForm.setValue('max_clients_limit', Number(e.target.value), {
+                          shouldValidate: true,
+                        })
+                      }
+                    />
+                  </TextField>
+                  {createForm.formState.errors.max_clients_limit && (
+                    <p className="text-xs text-danger -mt-3">
+                      {createForm.formState.errors.max_clients_limit.message}
+                    </p>
+                  )}
                 </Modal.Body>
                 <Modal.Footer>
                   <Button variant="tertiary" slot="close">

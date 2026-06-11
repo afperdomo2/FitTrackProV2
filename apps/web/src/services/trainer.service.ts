@@ -33,12 +33,14 @@ export async function createTrainer(data: {
   email: string;
   name: string;
   speciality?: string;
+  max_clients_limit?: number;
 }): Promise<TrainerWithProfile & { defaultPassword?: string }> {
   const { data: result, error } = await supabase.functions.invoke('create-trainer', {
     body: {
       email: data.email,
       name: data.name,
       speciality: data.speciality || null,
+      max_clients_limit: data.max_clients_limit ?? 5,
     },
   });
   if (error) throw error;
@@ -51,6 +53,7 @@ export async function updateTrainer(data: {
   name: string;
   is_active: boolean;
   speciality?: string;
+  max_clients_limit: number;
 }): Promise<TrainerWithProfile> {
   const { error: profileError } = await supabase
     .from('profiles')
@@ -63,6 +66,7 @@ export async function updateTrainer(data: {
     .update({
       is_active: data.is_active,
       speciality: data.speciality || null,
+      max_clients_limit: data.max_clients_limit,
     })
     .eq('id', data.id)
     .select('*, profiles(name, email, role)')
