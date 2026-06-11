@@ -76,20 +76,6 @@ export async function changePassword(
     // fallback to localStorage
   }
 
-  if (!token && typeof window !== 'undefined') {
-    try {
-      const storageKey = Object.keys(localStorage).find(
-        (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
-      );
-      if (storageKey) {
-        const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
-        token = parsed?.access_token;
-      }
-    } catch {
-      // ignore
-    }
-  }
-
   if (!token) throw new Error('No hay sesión activa');
 
   const controller = new AbortController();

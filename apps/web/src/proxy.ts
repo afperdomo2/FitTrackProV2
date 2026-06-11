@@ -15,9 +15,10 @@ export async function proxy(request: NextRequest) {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet, headers) => {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        setAll: (cookiesToSet) => {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options),
+          );
         },
       },
     },
