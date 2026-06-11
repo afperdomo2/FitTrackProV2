@@ -98,12 +98,16 @@ apps/web/
 │   │   ├── profile.service.ts
 │   │   ├── trainer.service.ts
 │   │   └── user.service.ts
+│   ├── proxy.ts                          # Route protection: check auth, refresh session, redirect
 │   ├── lib/                              # App configuration and utilities
 │   │   ├── api-client.ts                 # Fetch wrapper: JWT injection, error normalization
 │   │   ├── query-client.ts               # TanStack Query client (staleTime: 5min, retry: 1)
-│   │   ├── auth.ts                       # Token get/set/remove from localStorage + JWT decode
+│   │   ├── auth.ts                       # Token get/set/remove helpers
 │   │   ├── roles.ts                      # Role constants + hasRole() helper
 │   │   └── errors.ts                     # normalizeError() utility
+│   │   └── supabase/
+│   │       ├── client.ts                 # Supabase client singleton (client-side, anon key)
+│   │       └── server.ts                 # Supabase SSR client (server-side, cookies httpOnly)
 │   ├── hooks/                            # Shared hooks
 │   └── types/                            # Legacy local types (prefer @fittrackpro/shared)
 │       ├── api.ts                        # Re-exports from shared for convenience
@@ -113,11 +117,12 @@ apps/web/
 ## Entrypoint flow
 
 1. `next dev` / `next build` starts at `src/app/layout.tsx`
-2. Root layout loads fonts, calls `globals.css`, wraps children with `Providers`
-3. `Providers` composes: `ThemeProvider` > `QueryClientProvider` > `AuthProvider` > children > `Toaster`
-4. Route groups determine which layout applies
-5. `(public)/layout.tsx` checks auth — if logged in, redirects to `/dashboard`; renders 2-panel layout: `BrandPanel` (left, hidden on mobile) + children (right)
-6. `(auth)/layout.tsx` checks auth — if not logged in, redirects to `/login`; renders `Sidebar` (fixed desktop / drawer mobile) + `Topbar` (hamburger + breadcrumb + theme toggle + user) + `children`
+2. `src/proxy.ts` runs on every request (Edge Runtime) — refreshes session, redirects unauthenticated users from protected routes to `/login`, and redirects authenticated users from public routes to `/dashboard`
+3. Root layout loads fonts, calls `globals.css`, wraps children with `Providers`
+4. `Providers` composes: `ThemeProvider` > `QueryClientProvider` > `AuthProvider` > children > `Toaster`
+5. Route groups determine which layout applies
+6. `(public)/layout.tsx` checks auth (client-side fallback) — if logged in, redirects to `/dashboard`; renders 2-panel layout: `BrandPanel` (left, hidden on mobile) + children (right)
+7. `(auth)/layout.tsx` checks auth (client-side fallback) — if not logged in, redirects to `/login`; renders `Sidebar` (fixed desktop / drawer mobile) + `Topbar` (hamburger + breadcrumb + theme toggle + user) + `children`
 
 ## State management
 

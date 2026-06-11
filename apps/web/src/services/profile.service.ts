@@ -7,7 +7,7 @@ export async function getProfile(userId: string): Promise<ProfileRow | null> {
     .select('*')
     .eq('id', userId)
     .maybeSingle();
-  if (error) return null;
+  if (error) throw error;
   return data;
 }
 

@@ -17,8 +17,8 @@ export function useRegister() {
 
 export function useChangePassword() {
   return useMutation({
-    mutationFn: (data: { old_password: string; new_password: string }) =>
-      changePassword(data.new_password),
+    mutationFn: (data: { old_password: string; new_password: string; email: string }) =>
+      changePassword(data.old_password, data.new_password, data.email),
   });
 }
 
@@ -28,5 +28,6 @@ export function useLogout() {
       await signOut();
       queryClient.clear();
     },
+    retry: false,
   });
 }

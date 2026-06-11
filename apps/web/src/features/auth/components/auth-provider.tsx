@@ -15,7 +15,7 @@ interface AuthContextValue {
   mustChangePassword: boolean;
   login: (data: LoginRequest) => Promise<LoginResponse>;
   register: (data: RegisterRequest) => Promise<LoginResponse>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateToken: (token: string) => void;
 }
 
@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session) {
         setTokenState(session.access_token);
-        const profile = await getProfile(session.user.id);
+        const profile = await getProfile(session.user.id).catch(() => null);
         if (profile) {
           setUser({
             id: session.user.id,
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session) {
         setTokenState(session.access_token);
-        const profile = await getProfile(session.user.id);
+        const profile = await getProfile(session.user.id).catch(() => null);
         if (profile) {
           setUser({
             id: session.user.id,
@@ -90,16 +90,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [registerMutation],
   );
 
-  const logout = useCallback(() => {
-    setUser(null);
-    setTokenState(null);
-    logoutMutation.mutate(undefined, { onError: () => {} });
+  const logout = useCallback(async () => {
+    try {
+      await logoutMutation.mutateAsync(undefined);
+    } catch {
+      // Ignorar errores — siempre limpiar estado local
+    } finally {
+      setUser(null);
+      setTokenState(null);
+      setMustChangePassword(false);
+    }
   }, [logoutMutation]);
 
   const updateToken = useCallback(async (newToken: string) => {
+    const { data: sessionData } = await supabase.auth.getSession();
     const { data, error } = await supabase.auth.setSession({
       access_token: newToken,
-      refresh_token: '',
+      refresh_token: sessionData?.session?.refresh_token ?? '',
     });
     if (!error && data.session) {
       setTokenState(data.session.access_token);

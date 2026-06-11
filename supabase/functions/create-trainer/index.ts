@@ -43,7 +43,18 @@ Deno.serve(async (req) => {
   }
 
   const jwt = authHeader.replace('Bearer ', '');
-  const callerId = JSON.parse(atob(jwt.split('.')[1])).sub;
+
+  const {
+    data: { user: caller },
+    error: jwtError,
+  } = await supabaseAnon.auth.getUser(jwt);
+  if (jwtError || !caller) {
+    return new Response(JSON.stringify({ error: 'Token inválido' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+  const callerId = caller.id;
 
   const { data: callerProfile } = await supabaseAdmin
     .from('profiles')

@@ -5,6 +5,12 @@
 - **Next.js 16.2.6** with React 19.2.4.
 - **Breaking changes** vs 14/15 — APIs, conventions, and file structure differ from training data.
 - Read `node_modules/next/dist/docs/` before writing code. Heed deprecation notices.
+- Route protection uses `src/proxy.ts` (Next.js 16 convention, formerly `middleware.ts`). Export must be named `proxy`, not `middleware`.
+
+## Workflow
+
+- **After modifying any TS/TSX/JS file**, run `pnpm format` (or `pnpm --filter web format` for only web) then `pnpm --filter web lint` before committing.
+- Run `pnpm --filter web build` to verify no TypeScript errors before pushing.
 
 ## Styling
 

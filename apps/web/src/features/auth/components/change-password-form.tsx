@@ -26,6 +26,7 @@ export function ChangePasswordForm() {
       const result = await changePassword.mutateAsync({
         old_password: data.old_password,
         new_password: data.new_password,
+        email: user?.email ?? '',
       });
       updateToken(result.token);
       if (user) {

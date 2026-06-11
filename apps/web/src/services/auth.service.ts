@@ -53,7 +53,17 @@ export async function signUp(
   };
 }
 
-export async function changePassword(newPassword: string): Promise<{ token: string }> {
+export async function changePassword(
+  oldPassword: string,
+  newPassword: string,
+  email: string,
+): Promise<{ token: string }> {
+  const { error: reauthError } = await supabase.auth.signInWithPassword({
+    email,
+    password: oldPassword,
+  });
+  if (reauthError) throw new Error('La contraseña actual es incorrecta');
+
   let token: string | undefined;
 
   try {

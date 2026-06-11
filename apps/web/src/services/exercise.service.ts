@@ -1,4 +1,4 @@
-import type { ExerciseRow, PaginatedData } from '@fittrackpro/shared';
+import type { ExerciseRow, ExerciseUpdate, PaginatedData } from '@fittrackpro/shared';
 import { supabase } from '@/lib/supabase/client';
 
 export interface ExerciseListParams {
@@ -112,7 +112,7 @@ export async function updateExercise(
     image_url?: string | null;
   },
 ): Promise<ExerciseRow> {
-  const payload: Record<string, unknown> = {};
+  const payload: ExerciseUpdate = {};
 
   if (data.name !== undefined) payload.name = data.name;
   if (data.is_active !== undefined) payload.is_active = data.is_active;
