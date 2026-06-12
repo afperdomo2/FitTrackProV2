@@ -184,12 +184,14 @@ Todo componente debe verse bien en **todos los breakpoints** (sm, md, lg, xl, 2x
 ### Required patterns
 
 **Grids** — siempre partir de `grid-cols-1`, expandir por breakpoint:
+
 ```tsx
 // ✓ Correcto
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
 ```
 
 **Width constraint** — evitar que el contenido se estire en pantallas grandes:
+
 ```tsx
 // ✓ Correcto: ancho máximo + centrado
 <div className="max-w-6xl mx-auto space-y-4">
@@ -199,6 +201,7 @@ Todo componente debe verse bien en **todos los breakpoints** (sm, md, lg, xl, 2x
 ```
 
 **Flex containers** — combinar con `flex-wrap` y bounds de ancho:
+
 ```tsx
 // ✓ Correcto
 <div className="flex flex-wrap items-center gap-3">
@@ -210,6 +213,7 @@ Todo componente debe verse bien en **todos los breakpoints** (sm, md, lg, xl, 2x
 ```
 
 **Cards y paneles** — limitar el ancho máximo por card:
+
 ```tsx
 // ✓ Correcto
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-6xl mx-auto">
@@ -217,6 +221,7 @@ Todo componente debe verse bien en **todos los breakpoints** (sm, md, lg, xl, 2x
 ```
 
 **Forms** — preferir Grid sobre Flex para grupos de campos horizontales:
+
 ```tsx
 // ✓ Correcto
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

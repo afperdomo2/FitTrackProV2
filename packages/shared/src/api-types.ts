@@ -1,4 +1,10 @@
 import type { Role } from './types';
+import type {
+  RoutineRow,
+  RoutineDayRow,
+  RoutineDayExerciseRow,
+  ExerciseRow,
+} from './database-overrides';
 
 export interface ClientWithProfile {
   id: string;
@@ -43,4 +49,18 @@ export interface TrainerWithProfile {
     email: string;
     role: Role;
   };
+}
+
+// ── Routines ──────────────────────────────────────────────────────────────────
+
+export interface RoutineDayExerciseWithExercise extends RoutineDayExerciseRow {
+  exercises: Pick<ExerciseRow, 'id' | 'name' | 'muscle_group'>;
+}
+
+export interface RoutineDayWithExercises extends RoutineDayRow {
+  routine_day_exercises: RoutineDayExerciseWithExercise[];
+}
+
+export interface RoutineWithDays extends RoutineRow {
+  routine_days: RoutineDayWithExercises[];
 }

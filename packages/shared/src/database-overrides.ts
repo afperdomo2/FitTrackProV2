@@ -88,3 +88,19 @@ export type TrainerUpdate = DatabaseOverrides['public']['Tables']['trainers']['U
 export type ClientRow = DatabaseOverrides['public']['Tables']['clients']['Row'];
 export type ClientInsert = DatabaseOverrides['public']['Tables']['clients']['Insert'];
 export type ClientUpdate = DatabaseOverrides['public']['Tables']['clients']['Update'];
+
+// ── Routines ──────────────────────────────────────────────────────────────────
+
+export type RoutineRow = Database['public']['Tables']['routines']['Row'];
+export type RoutineInsert = Database['public']['Tables']['routines']['Insert'];
+export type RoutineUpdate = Database['public']['Tables']['routines']['Update'];
+
+export type RoutineDayRow = Database['public']['Tables']['routine_days']['Row'];
+export type RoutineDayInsert = Database['public']['Tables']['routine_days']['Insert'];
+export type RoutineDayUpdate = Database['public']['Tables']['routine_days']['Update'];
+
+export type RoutineDayExerciseRow = Database['public']['Tables']['routine_day_exercises']['Row'];
+export type RoutineDayExerciseInsert =
+  Database['public']['Tables']['routine_day_exercises']['Insert'];
+export type RoutineDayExerciseUpdate =
+  Database['public']['Tables']['routine_day_exercises']['Update'];

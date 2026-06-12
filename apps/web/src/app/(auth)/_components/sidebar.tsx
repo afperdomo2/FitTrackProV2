@@ -23,7 +23,7 @@ const navItems: NavItem[] = [
   { label: 'Clientes', href: '/clients', icon: 'lucide:users', roles: ['trainer'] },
   { label: 'Entrenadores', href: '/trainers', icon: 'lucide:dumbbell', roles: ['admin'] },
   { label: 'Ejercicios', href: '/exercises', icon: 'lucide:activity', roles: ['trainer'] },
-  { label: 'Entrenamientos', href: '/workouts', icon: 'lucide:calendar-clock', roles: ['trainer'] },
+  { label: 'Rutinas', href: '/routines', icon: 'lucide:calendar-clock', roles: ['trainer'] },
   {
     label: 'Perfil',
     href: '/profile',
