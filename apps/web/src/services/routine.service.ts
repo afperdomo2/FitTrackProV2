@@ -52,7 +52,7 @@ export interface RoutineListParams {
 
 export async function fetchRoutines(
   params: RoutineListParams,
-): Promise<PaginatedData<RoutineWithDays>> {
+): Promise<PaginatedData<RoutineRow>> {
   const { page, perPage, search } = params;
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;
@@ -61,7 +61,7 @@ export async function fetchRoutines(
 
   let query = supabase
     .from('routines')
-    .select(ROUTINE_WITH_DAYS_SELECT, { count: 'exact' })
+    .select('*', { count: 'exact' })
     .eq('trainer_id', trainerId)
     .eq('is_template', true)
     .order('created_at', { ascending: false })
@@ -74,13 +74,8 @@ export async function fetchRoutines(
   const { data, count, error } = await query;
   if (error) throw error;
 
-  const sorted = (data ?? []).map((r) => ({
-    ...r,
-    routine_days: [...(r.routine_days ?? [])].sort((a, b) => a.day_order - b.day_order),
-  }));
-
   return {
-    data: sorted as unknown as RoutineWithDays[],
+    data: (data ?? []) as RoutineRow[],
     meta: {
       page,
       per_page: perPage,

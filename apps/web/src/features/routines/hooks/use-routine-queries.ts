@@ -39,7 +39,7 @@ export function useRoutine(id: string | null) {
     queryKey: routineKey(id!),
     queryFn: () => fetchRoutine(id!),
     enabled: !!id,
-    staleTime: 0,
+    staleTime: 5_000,
   });
 }
 

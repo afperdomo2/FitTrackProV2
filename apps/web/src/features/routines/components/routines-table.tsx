@@ -1,29 +1,14 @@
 'use client';
 
-import { AlertDialog, Button, Chip } from '@heroui/react';
+import { AlertDialog, Button } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { DataTable, type Column } from '@/components/data-table/data-table';
-import { useRoutines, useDeleteRoutine, ROUTINES_KEY } from '../hooks/use-routine-queries';
-import { WEEK_DAYS, PER_PAGE } from '../constants';
-import type { RoutineWithDays } from '@fittrackpro/shared';
-
-function getWeekDayCoverage(routine: RoutineWithDays): number[] {
-  const set = new Set<number>();
-  for (const day of routine.routine_days ?? []) {
-    for (const wd of day.week_days ?? []) set.add(wd);
-  }
-  return [...set].sort((a, b) => a - b);
-}
-
-function getTotalExercises(routine: RoutineWithDays): number {
-  return (routine.routine_days ?? []).reduce(
-    (acc, d) => acc + (d.routine_day_exercises ?? []).length,
-    0,
-  );
-}
+import { useRoutines, useDeleteRoutine } from '../hooks/use-routine-queries';
+import { RoutineDetailDrawer } from './routine-detail-drawer';
+import type { RoutineRow } from '@fittrackpro/shared';
 
 interface RoutinesTableProps {
   search: string;
@@ -35,7 +20,8 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
   const router = useRouter();
   const { data, isLoading } = useRoutines({ page, search });
   const deleteRoutine = useDeleteRoutine();
-  const [deletingRoutine, setDeletingRoutine] = useState<RoutineWithDays | null>(null);
+  const [deletingRoutine, setDeletingRoutine] = useState<RoutineRow | null>(null);
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
 
   const handleDelete = async () => {
     if (!deletingRoutine) return;
@@ -49,15 +35,15 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
     }
   };
 
-  const columns: Column<RoutineWithDays>[] = [
+  const columns: Column<RoutineRow>[] = [
     {
       key: 'name',
       label: 'Nombre',
       align: 'left',
       render: (r) => (
         <button
-          className="text-left hover:text-accent transition-colors font-medium"
-          onClick={() => router.push(`/routines/${r.id}`)}
+          className="text-left hover:text-accent transition-colors font-medium cursor-pointer"
+          onClick={() => setSelectedRoutineId(r.id)}
         >
           {r.name}
           {r.description && (
@@ -67,42 +53,6 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
           )}
         </button>
       ),
-    },
-    {
-      key: 'coverage',
-      label: 'Cobertura semanal',
-      align: 'center',
-      render: (r) => {
-        const covered = getWeekDayCoverage(r);
-        const coveredSet = new Set(covered);
-        return (
-          <div className="flex justify-center gap-1">
-            {WEEK_DAYS.map((wd) =>
-              coveredSet.has(wd.value) ? (
-                <Chip key={wd.value} size="sm" variant="soft" color="accent">
-                  {wd.short}
-                </Chip>
-              ) : (
-                <Chip
-                  key={wd.value}
-                  size="sm"
-                  variant="soft"
-                  color="default"
-                  className="opacity-30"
-                >
-                  {wd.short}
-                </Chip>
-              ),
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      key: 'exercises',
-      label: 'Ejercicios',
-      align: 'center',
-      render: (r) => <span className="tabular-nums">{getTotalExercises(r)}</span>,
     },
     {
       key: 'created_at',
@@ -140,7 +90,7 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
 
   return (
     <>
-      <DataTable<RoutineWithDays>
+      <DataTable<RoutineRow>
         columns={columns}
         data={data?.data ?? []}
         page={page}
@@ -182,8 +132,12 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
           </AlertDialog.Dialog>
         </AlertDialog.Container>
       </AlertDialog.Backdrop>
+
+      <RoutineDetailDrawer
+        routineId={selectedRoutineId}
+        isOpen={selectedRoutineId !== null}
+        onClose={() => setSelectedRoutineId(null)}
+      />
     </>
   );
 }
-
-export { ROUTINES_KEY, PER_PAGE };
