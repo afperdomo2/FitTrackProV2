@@ -8,7 +8,6 @@ const breakpoints = {
   lg: '(min-width: 1024px)',
   xl: '(min-width: 1280px)',
   '2xl': '(min-width: 1536px)',
-  '3xl': '(min-width: 1920px)',
 } as const;
 
 type Breakpoint = keyof typeof breakpoints;

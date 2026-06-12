@@ -166,6 +166,10 @@ Variante para errores:
 
 ## Responsive Design
 
+### Regla general
+
+Todo componente debe verse bien en **todos los breakpoints** (sm, md, lg, xl, 2xl). Si un componente solo se ve bien en un tamaño, está mal implementado.
+
 ### Breakpoints (Tailwind v4)
 
 | Prefix | Min-width | Target           |
@@ -174,6 +178,52 @@ Variante para errores:
 | `md`   | 768px     | Tablets          |
 | `lg`   | 1024px    | Desktop          |
 | `xl`   | 1280px    | Desktop grande   |
+| `2xl`  | 1536px    | Pantalla ancha   |
+| `3xl`  | 1920px    | Custom (grids)   |
+
+### Required patterns
+
+**Grids** — siempre partir de `grid-cols-1`, expandir por breakpoint:
+```tsx
+// ✓ Correcto
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+```
+
+**Width constraint** — evitar que el contenido se estire en pantallas grandes:
+```tsx
+// ✓ Correcto: ancho máximo + centrado
+<div className="max-w-6xl mx-auto space-y-4">
+
+// ✗ Incorrecto: se estira edge-to-edge en 2xl+
+<div className="space-y-4">
+```
+
+**Flex containers** — combinar con `flex-wrap` y bounds de ancho:
+```tsx
+// ✓ Correcto
+<div className="flex flex-wrap items-center gap-3">
+  <input className="flex-1 min-w-[200px] max-w-sm" />
+</div>
+
+// ✗ Incorrecto: overflow en mobile
+<div className="flex gap-3">
+```
+
+**Cards y paneles** — limitar el ancho máximo por card:
+```tsx
+// ✓ Correcto
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-6xl mx-auto">
+  <Card className="w-full max-w-md mx-auto lg:mx-0">
+```
+
+**Forms** — preferir Grid sobre Flex para grupos de campos horizontales:
+```tsx
+// ✓ Correcto
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+// ✗ Incorrecto: flex gap puede desbordar en mobile
+<div className="flex gap-4">
+```
 
 ### Auth Layout (Sidebar + Topbar)
 
@@ -190,6 +240,7 @@ Variante para errores:
 - Sidebar: `hidden lg:flex` — siempre visible, fijo a la izquierda
 - Topbar: breadcrumb completo, avatar con nombre+rol+chevron
 - Main padding: `p-4 sm:p-6`
+- `<main>` debe tener `max-w-6xl mx-auto` para que el contenido no se estire
 
 **Mobile (`<lg`):**
 
@@ -212,7 +263,6 @@ Variante para errores:
 ### Sidebar Drawer
 
 ```tsx
-// Estructura del drawer (sidebar.tsx)
 {
   isOpen && (
     <div className="fixed inset-0 z-40 animate-fade-in lg:hidden" onClick={onClose}>
@@ -253,24 +303,12 @@ useEffect(() => {
 - Form panel: `flex-1` ocupa todo el ancho
 - Animación: `animate-fade-in-up` en el contenedor del form
 
-### Card Grids
-
-```tsx
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-```
-
-| Dispositivo           | Columnas     |
-| --------------------- | ------------ |
-| Mobile (<640px)       | 1 columna    |
-| Tablet pequeña (640+) | 2 columnas   |
-| Desktop (1024+)       | 3-4 columnas |
-
 ### Form Layouts
 
 Campos agrupados horizontalmente usan CSS Grid, no Flex:
 
 ```tsx
-<div className="grid grid-cols-2 gap-4">
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
   <FormField ... />  {/* Peso */}
   <FormField ... />  {/* Altura */}
 </div>
@@ -289,6 +327,18 @@ Campos agrupados horizontalmente usan CSS Grid, no Flex:
   <Breadcrumb variant="compact" />
 </div>
 ```
+
+### Breakpoint badge (debug)
+
+El Topbar muestra un `Chip` con el breakpoint actual (sm, md, lg, xl, 2xl, 3xl) al lado del `ThemeToggle`. Esto es solo para guía visual durante desarrollo — no replicar este patrón en otros componentes.
+
+### Checklist antes de crear un componente
+
+1. El wrapper exterior tiene `max-w-* mx-auto` (típicamente `max-w-6xl` o `max-w-7xl`)
+2. Los grids parten de `grid-cols-1` y agregan columnas responsivas via breakpoints
+3. Ningún componente usa un solo breakpoint (ej. solo `lg:grid-cols-4` sin `grid-cols-1`)
+4. Los flex containers usan `flex-wrap` a menos que single-row sea intencional
+5. El componente se ve bien en 375px, 768px, 1024px y 1920px
 
 ---
 

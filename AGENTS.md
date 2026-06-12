@@ -18,8 +18,9 @@
 | File                          | Content                                                              |
 | ----------------------------- | -------------------------------------------------------------------- |
 | `docs/web/rules.md`           | Next.js 16, Tailwind v4, ESLint, HeroUI, forms, role-based access    |
-| `docs/web/commands.md`        | dev, build, deploy, lint                                             |
+| `docs/web/commands.md`        | dev, build, deploy, lint, type-check                                 |
 | `docs/web/architecture.md`    | folder layout, App Router flow, component patterns, state management |
+| `docs/web/design-system.md`   | colors, typography, animations, responsive, component conventions    |
 | `docs/mobile/rules.md`        | Expo SDK 56, RN 0.85                                                 |
 | `docs/mobile/commands.md`     | dev, native, build, deploy                                           |
 | `docs/mobile/architecture.md` | folder layout, entrypoints, screen conventions                       |
