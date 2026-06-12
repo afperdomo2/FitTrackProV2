@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Input, TextField } from '@heroui/react';
+import { Button, SearchField } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useDebounce } from '@/hooks/use-debounce';
 import { RefreshButton } from '@/components/data-table/refresh-button';
 import { RoleGuard } from '@/components/ui/role-guard';
 import { RoutinesTable } from '@/features/routines/components/routines-table';
@@ -13,16 +14,8 @@ import { PER_PAGE } from '@/features/routines/constants';
 export default function RoutinesPage() {
   const router = useRouter();
   const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
+  const search = useDebounce(searchInput, 500);
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   const queryKey = [...ROUTINES_KEY, { page, perPage: PER_PAGE, search }];
 
@@ -47,13 +40,18 @@ export default function RoutinesPage() {
         </div>
 
         {/* Search */}
-        <TextField className="w-full max-w-sm" variant="secondary">
-          <Input
-            placeholder="Buscar rutina…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-        </TextField>
+        <SearchField
+          className="w-full max-w-sm"
+          variant="secondary"
+          value={searchInput}
+          onChange={setSearchInput}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input placeholder="Buscar rutina…" />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
 
         {/* Table */}
         <RoutinesTable search={search} page={page} onPageChange={setPage} />

@@ -1,8 +1,9 @@
 'use client';
 
-import { AlertDialog, Button } from '@heroui/react';
+import { AlertDialog, Button, SearchField } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
 import { RefreshButton } from '@/components/data-table/refresh-button';
 import { EmptyState } from '@/components/layout/empty-state';
 import { Pagination } from '@/components/data-table/pagination';
@@ -16,7 +17,7 @@ import type { ExerciseRow } from '@fittrackpro/shared';
 export function ExerciseGrid() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
+  const search = useDebounce(searchInput, 500);
   const [muscleGroup, setMuscleGroup] = useState('');
   const [isActiveFilter, setIsActiveFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -34,14 +35,6 @@ export function ExerciseGrid() {
   });
 
   const deleteExercise = useDeleteExercise();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   const openCreate = () => {
     setEditingId(undefined);
@@ -88,19 +81,18 @@ export function ExerciseGrid() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Icon
-            icon="lucide:search"
-            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
-          />
-          <input
-            type="text"
-            placeholder="Buscar ejercicio..."
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-sidebar-border bg-background focus:outline-none focus:ring-2 focus:ring-accent"
-          />
-        </div>
+        <SearchField
+          className="flex-1 min-w-[200px] max-w-sm"
+          variant="secondary"
+          value={searchInput}
+          onChange={setSearchInput}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input placeholder="Buscar ejercicio..." />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
 
         <select
           value={muscleGroup}
