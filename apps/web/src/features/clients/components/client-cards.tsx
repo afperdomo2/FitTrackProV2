@@ -4,6 +4,7 @@ import { AlertDialog, Button, Card, Chip, Skeleton } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { RefreshButton } from '@/components/data-table/refresh-button';
+import { EmptyState } from '@/components/layout/empty-state';
 import { useClients, useDeleteClient } from '../hooks/use-client-queries';
 import { ClientForm } from './client-form';
 import type { ClientWithProfile } from '@fittrackpro/shared';
@@ -105,16 +106,7 @@ export function ClientCards({ pageSize = 6 }: ClientCardsProps) {
           ))}
         </div>
       ) : clients.length === 0 ? (
-        <Card className="border border-border/50 shadow-sm">
-          <Card.Content className="flex flex-col items-center justify-center py-16 gap-3">
-            <Icon icon="lucide:users" className="size-12 text-muted" />
-            <p className="text-muted">No se encontraron clientes</p>
-            <Button variant="secondary" size="sm" onPress={openCreate}>
-              <Icon icon="lucide:plus" className="size-4" />
-              Agregar primer cliente
-            </Button>
-          </Card.Content>
-        </Card>
+        <EmptyState icon="lucide:users" title="No se encontraron clientes" />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">

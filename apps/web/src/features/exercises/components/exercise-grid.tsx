@@ -144,6 +144,7 @@ export function ExerciseGrid() {
         </div>
       ) : exercises.length === 0 ? (
         <EmptyState
+          icon="lucide:dumbbell"
           title="No se encontraron ejercicios"
           description={
             search || muscleGroup ? 'Intenta con otros filtros' : 'Crea tu primer ejercicio'

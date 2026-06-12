@@ -17,17 +17,18 @@ export function RoutineDetailDrawer({ routineId, isOpen, onClose }: RoutineDetai
   const { data: routine, isLoading } = useRoutine(routineId);
 
   return (
-    <Drawer.Backdrop isOpen={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Drawer.Backdrop
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <Drawer.Content placement="right">
         <Drawer.Dialog className="sm:max-w-lg">
           <Drawer.CloseTrigger />
           <Drawer.Header>
             <Drawer.Heading className="flex items-center gap-2">
-              {isLoading ? (
-                <Skeleton className="h-6 w-48 rounded-md" />
-              ) : (
-                routine?.name
-              )}
+              {isLoading ? <Skeleton className="h-6 w-48 rounded-md" /> : routine?.name}
             </Drawer.Heading>
           </Drawer.Header>
 
@@ -48,8 +49,8 @@ export function RoutineDetailDrawer({ routineId, isOpen, onClose }: RoutineDetai
                 )}
 
                 {WEEK_DAYS.map((wd) => {
-                  const daySessions = (routine.routine_days ?? []).filter(
-                    (d) => (d.week_days ?? []).includes(wd.value),
+                  const daySessions = (routine.routine_days ?? []).filter((d) =>
+                    (d.week_days ?? []).includes(wd.value),
                   );
                   const hasActivity = daySessions.length > 0;
 

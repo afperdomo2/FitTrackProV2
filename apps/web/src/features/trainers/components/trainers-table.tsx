@@ -130,6 +130,7 @@ export function TrainersTable() {
         onPageChange={setPage}
         isLoading={isLoading}
         emptyMessage="No se encontraron entrenadores"
+        emptyIcon="lucide:user-check"
       />
       <TrainerForm isOpen={modalOpen} onClose={closeModal} trainer={editingTrainer} />
 

@@ -46,8 +46,8 @@ export function RoutineDayList({ days, routineId }: RoutineDayListProps) {
 
       {days.length === 0 && (
         <div className="rounded-xl border border-dashed border-border py-10 text-center">
-          <Icon icon="lucide:calendar-plus" className="size-8 text-muted-foreground mx-auto mb-2" />
-          <p className="text-sm text-muted-foreground">Sin días configurados. Agrega el primero.</p>
+          <Icon icon="lucide:calendar-plus" className="size-12 text-muted mx-auto mb-3" />
+          <p className="text-muted">Sin días configurados. Agrega el primero.</p>
         </div>
       )}
 

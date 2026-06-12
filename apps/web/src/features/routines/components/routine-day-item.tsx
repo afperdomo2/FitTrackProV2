@@ -179,9 +179,10 @@ export function RoutineDayItem({ day, routineId }: RoutineDayItemProps) {
       {expanded && (
         <div className="border-t border-border px-4 pb-4 pt-3 flex flex-col gap-2">
           {exercises.length === 0 && (
-            <p className="text-sm text-muted-foreground py-2 text-center">
-              Sin ejercicios. Agrega el primero.
-            </p>
+            <div className="flex flex-col items-center gap-2 py-6">
+              <Icon icon="lucide:weight" className="size-8 text-muted" />
+              <p className="text-muted text-sm">Sin ejercicios. Agrega el primero.</p>
+            </div>
           )}
 
           {exercises.map((ex, idx) => (

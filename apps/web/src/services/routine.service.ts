@@ -50,9 +50,7 @@ export interface RoutineListParams {
   search?: string;
 }
 
-export async function fetchRoutines(
-  params: RoutineListParams,
-): Promise<PaginatedData<RoutineRow>> {
+export async function fetchRoutines(params: RoutineListParams): Promise<PaginatedData<RoutineRow>> {
   const { page, perPage, search } = params;
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;
