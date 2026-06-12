@@ -42,10 +42,10 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
       align: 'left',
       render: (r) => (
         <button
-          className="text-left hover:text-accent transition-colors font-medium cursor-pointer"
+          className="group text-left font-medium cursor-pointer"
           onClick={() => setSelectedRoutineId(r.id)}
         >
-          {r.name}
+          <span className="text-accent group-hover:underline transition-all">{r.name}</span>
           {r.description && (
             <span className="block text-xs text-muted-foreground font-normal truncate max-w-56">
               {r.description}
@@ -70,7 +70,7 @@ export function RoutinesTable({ search, page, onPageChange }: RoutinesTableProps
       label: 'Acciones',
       align: 'center',
       render: (r) => (
-        <div className="flex justify-center gap-2">
+        <div className="flex justify-center gap-2" onClick={(e) => e.stopPropagation()}>
           <Button size="sm" variant="secondary" onPress={() => router.push(`/routines/${r.id}`)}>
             <Icon icon="lucide:pencil" className="size-4" />
             Editar
