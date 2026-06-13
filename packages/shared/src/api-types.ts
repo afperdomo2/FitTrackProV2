@@ -4,6 +4,7 @@ import type {
   RoutineDayRow,
   RoutineDayExerciseRow,
   ExerciseRow,
+  ClientRoutineAssignmentRow,
 } from './database-overrides';
 
 export interface ClientWithProfile {
@@ -63,4 +64,16 @@ export interface RoutineDayWithExercises extends RoutineDayRow {
 
 export interface RoutineWithDays extends RoutineRow {
   routine_days: RoutineDayWithExercises[];
+}
+
+// ── Client Assignments ────────────────────────────────────────────────────────
+
+export interface ClientAssignmentWithRoutine extends ClientRoutineAssignmentRow {
+  routines: RoutineWithDays;
+  clients: {
+    id: string;
+    profiles: {
+      name: string;
+    };
+  };
 }

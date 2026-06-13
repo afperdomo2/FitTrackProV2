@@ -139,8 +139,16 @@ export function RoutineDetailDrawer({ routineId, isOpen, onClose }: RoutineDetai
           </Drawer.Body>
 
           <Drawer.Footer>
-            <Button slot="close" variant="tertiary">
-              Cerrar
+            <Button slot="close" variant="tertiary">Cerrar</Button>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                onClose();
+                router.push('/clients');
+              }}
+            >
+              <Icon icon="lucide:user-plus" className="size-4" />
+              Asignar a cliente
             </Button>
             <Button
               variant="primary"

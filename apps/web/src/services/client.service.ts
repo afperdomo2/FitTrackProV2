@@ -1,5 +1,43 @@
-import type { PaginatedData, ClientWithProfile } from '@fittrackpro/shared';
+import type { PaginatedData, ClientWithProfile, ClientAssignmentWithRoutine } from '@fittrackpro/shared';
 import { supabase } from '@/lib/supabase/client';
+
+export async function fetchClient(id: string): Promise<ClientWithProfile> {
+  const { data, error } = await supabase
+    .from('clients')
+    .select('*, profiles(name, email, role)')
+    .eq('id', id)
+    .single();
+
+  if (error) throw error;
+  return data as unknown as ClientWithProfile;
+}
+
+export async function fetchClientAssignments(
+  clientId: string,
+): Promise<ClientAssignmentWithRoutine[]> {
+  const { data, error } = await supabase
+    .from('client_routine_assignments')
+    .select(
+      `*,
+      routines (
+        *,
+        routine_days (
+          *,
+          routine_day_exercises (
+            *,
+            exercises ( id, name, muscle_group )
+          )
+        )
+      ),
+      clients!inner ( id, profiles ( name ) )
+    `,
+    )
+    .eq('client_id', clientId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []) as unknown as ClientAssignmentWithRoutine[];
+}
 
 export async function fetchClients(
   page: number,

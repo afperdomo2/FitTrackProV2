@@ -104,3 +104,12 @@ export type RoutineDayExerciseInsert =
   Database['public']['Tables']['routine_day_exercises']['Insert'];
 export type RoutineDayExerciseUpdate =
   Database['public']['Tables']['routine_day_exercises']['Update'];
+
+// ── Client Routine Assignments ────────────────────────────────────────────────
+
+export type ClientRoutineAssignmentRow =
+  Database['public']['Tables']['client_routine_assignments']['Row'];
+export type ClientRoutineAssignmentInsert =
+  Database['public']['Tables']['client_routine_assignments']['Insert'];
+export type ClientRoutineAssignmentUpdate =
+  Database['public']['Tables']['client_routine_assignments']['Update'];

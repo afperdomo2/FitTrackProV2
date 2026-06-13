@@ -3,6 +3,7 @@
 import { AlertDialog, Button, Card, Chip, Skeleton } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { RefreshButton } from '@/components/data-table/refresh-button';
 import { EmptyState } from '@/components/layout/empty-state';
 import { useClients, useDeleteClient } from '../hooks/use-client-queries';
@@ -49,6 +50,7 @@ interface ClientCardsProps {
 }
 
 export function ClientCards({ pageSize = 6 }: ClientCardsProps) {
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<ClientWithProfile | undefined>(undefined);
@@ -116,10 +118,13 @@ export function ClientCards({ pageSize = 6 }: ClientCardsProps) {
                 <Card key={client.id} className="border border-border/50 shadow-sm">
                   <Card.Content className="p-4">
                     <div className="flex items-start justify-between mb-3">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-base truncate">
-                          {client.profiles?.name}
-                        </h3>
+                      <div className="min-w-0 flex-1">
+                        <button
+                          className="text-left font-semibold text-base truncate text-accent hover:underline transition-all cursor-pointer w-full"
+                          onClick={() => router.push(`/clients/${client.id}`)}
+                        >
+                          {client.profiles?.name ?? '--'}
+                        </button>
                         <p className="text-sm text-muted truncate">{client.profiles?.email}</p>
                       </div>
                       <Chip
@@ -166,22 +171,37 @@ export function ClientCards({ pageSize = 6 }: ClientCardsProps) {
                       </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-border">
-                      <Button size="sm" variant="secondary" onPress={() => openEdit(client)}>
-                        <Icon icon="lucide:pencil" className="size-3.5" />
-                        Editar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onPress={() => setDeletingClient(client)}
-                        isDisabled={deleteClient.isPending}
-                      >
-                        <Icon icon="lucide:trash-2" className="size-3.5" />
-                        Eliminar
-                      </Button>
-                    </div>
                   </Card.Content>
+
+                  <Card.Footer className="flex items-center justify-between pt-0 pb-1 px-0">
+                    <button
+                      onClick={() => router.push(`/clients/${client.id}`)}
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors font-medium cursor-pointer"
+                    >
+                      Ver detalles
+                      <Icon
+                        icon="lucide:arrow-right"
+                        className="size-3.5 group-hover:translate-x-0.5 transition-transform"
+                      />
+                    </button>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => openEdit(client)}
+                        className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-accent hover:bg-accent/5 transition-colors cursor-pointer"
+                        title="Editar"
+                      >
+                        <Icon icon="lucide:pencil" className="size-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeletingClient(client)}
+                        className="flex items-center justify-center size-8 rounded-full text-muted-foreground hover:text-danger hover:bg-danger/5 transition-colors cursor-pointer"
+                        title="Eliminar"
+                      >
+                        <Icon icon="lucide:trash-2" className="size-4" />
+                      </button>
+                    </div>
+                  </Card.Footer>
                 </Card>
               );
             })}

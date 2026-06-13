@@ -8,6 +8,7 @@ import type {
   RoutineDayExerciseRow,
   RoutineDayExerciseInsert,
   RoutineDayExerciseUpdate,
+  ClientRoutineAssignmentRow,
   PaginatedData,
 } from '@fittrackpro/shared';
 import type { RoutineWithDays } from '@fittrackpro/shared';
@@ -260,5 +261,128 @@ export async function updateRoutineDayExercise(
 
 export async function deleteRoutineDayExercise(id: string): Promise<void> {
   const { error } = await supabase.from('routine_day_exercises').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ── Client Assignments ────────────────────────────────────────────────────────
+
+export async function assignRoutineToClient(
+  clientId: string,
+  templateRoutineId: string,
+): Promise<ClientRoutineAssignmentRow> {
+  const trainerId = await getCurrentTrainerId();
+
+  // 1. Finalize any currently active assignment for this client
+  await supabase
+    .from('client_routine_assignments')
+    .update({ is_active: false, end_date: new Date().toISOString().split('T')[0] })
+    .eq('client_id', clientId)
+    .eq('is_active', true);
+
+  // 2. Fetch the template with all days and exercises
+  const { data: template, error: fetchError } = await supabase
+    .from('routines')
+    .select(
+      `*,
+      routine_days (
+        *,
+        routine_day_exercises ( * )
+      )
+    `,
+    )
+    .eq('id', templateRoutineId)
+    .single();
+
+  if (fetchError || !template) throw new Error('Plantilla no encontrada');
+
+  // 3. Create a copy of the routine (snapshot)
+  const { data: copiedRoutine, error: copyError } = await supabase
+    .from('routines')
+    .insert({
+      trainer_id: trainerId,
+      name: template.name,
+      description: template.description,
+      is_template: false,
+      source_template_id: templateRoutineId,
+    } as RoutineInsert)
+    .select('id')
+    .single();
+
+  if (copyError || !copiedRoutine) throw copyError;
+
+  // 4. Copy each routine_day
+  for (const day of template.routine_days ?? []) {
+    const { data: copiedDay, error: dayError } = await supabase
+      .from('routine_days')
+      .insert({
+        routine_id: copiedRoutine.id,
+        name: day.name,
+        day_order: day.day_order,
+        week_days: day.week_days,
+        notes: day.notes,
+      } as RoutineDayInsert)
+      .select('id')
+      .single();
+
+    if (dayError) throw dayError;
+
+    // 5. Copy each exercise
+    if (day.routine_day_exercises?.length) {
+      const exercises = (day.routine_day_exercises as RoutineDayExerciseRow[]).map((ex) => ({
+        routine_day_id: copiedDay.id,
+        exercise_id: ex.exercise_id,
+        exercise_order: ex.exercise_order,
+        sets: ex.sets,
+        reps_min: ex.reps_min,
+        reps_max: ex.reps_max,
+        weight: ex.weight,
+        rest_seconds: ex.rest_seconds,
+        notes: ex.notes,
+      }));
+
+      const { error: exError } = await supabase
+        .from('routine_day_exercises')
+        .insert(exercises as RoutineDayExerciseInsert[]);
+
+      if (exError) throw exError;
+    }
+  }
+
+  // 6. Create the assignment record
+  const { data: assignment, error: assignError } = await supabase
+    .from('client_routine_assignments')
+    .insert({
+      client_id: clientId,
+      routine_id: copiedRoutine.id,
+      start_date: new Date().toISOString().split('T')[0],
+      is_active: true,
+    })
+    .select('*')
+    .single();
+
+  if (assignError) throw assignError;
+  return assignment as unknown as ClientRoutineAssignmentRow;
+}
+
+export async function finalizeAssignment(assignmentId: string): Promise<void> {
+  const { error } = await supabase
+    .from('client_routine_assignments')
+    .update({
+      is_active: false,
+      end_date: new Date().toISOString().split('T')[0],
+    })
+    .eq('id', assignmentId)
+    .eq('is_active', true);
+
+  if (error) throw error;
+}
+
+export async function deleteAssignment(assignmentId: string): Promise<void> {
+  const { error } = await supabase
+    .from('client_routine_assignments')
+    .delete()
+    .eq('id', assignmentId)
+    .eq('is_active', true);
+
   if (error) throw error;
 }
